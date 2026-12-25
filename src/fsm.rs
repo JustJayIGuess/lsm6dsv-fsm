@@ -42,9 +42,8 @@ impl<T: NumThreshes, M: NumMasks> Fsm<T, M> {
 }
 
 /* --------------------------- Not yet implemented -------------------------- */
-
-// Impl that will apply to all FSMs
-impl<T: NumThreshes, M: NumMasks> Fsm<T, M> {}
+// The following are examples of how I'll impl functionality for FSMs with different
+// resources present.
 
 // Impl that will apply to all FSMs that have at least one thresh as a resource.
 impl<T: HasOneThresh, M: NumMasks> Fsm<T, M> {
