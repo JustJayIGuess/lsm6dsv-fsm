@@ -19,9 +19,11 @@ const FIXED_DATA_SECTION_SIZE: usize = 6;
 /// The type generics indicate which resources are available to this FSM.
 #[derive(Debug)]
 pub struct Fsm<T: ThreshResource, M: MaskResource> {
-    // The thresholds of this FSM.
+    // The initial thresholds of this FSM. The values may change but
+    // the number of thresholds cannot.
     initial_threshes: T,
-    // The masks of this FSM.
+    // The initial masks of this FSM. The values may change but the
+    // number of masks cannot.
     initial_masks: M,
     // The instructions added to the FSM program so far.
     instructions: Vec<FsmInstruction, MAX_INSTRUCTIONS>,

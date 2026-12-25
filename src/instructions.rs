@@ -157,11 +157,12 @@ pub enum FsmInstruction {
         /// The value to write at `addr`.
         value: u8,
     },
-    /// This instruction takes up three bytes. TODO
+    // This instruction is confusing, docs TODO.
+    /// This instruction takes up three bytes.
     SetRegisterValue {
-        /// The address of the register, TODO
+        /// The address of the register.
         addr: u8,
-        /// The value to write to the register TODO
+        /// The value to write to the register.
         value: u8,
     },
     /// Select which mask will be used.\
@@ -207,42 +208,103 @@ pub enum FsmInstruction {
     /// Corresponds to `SRTAM0` and `SRTAM1` in AN5907.\
     /// This instruction takes up one byte.
     SetTAMResetMode(TAMResetMode),
-    /// Two bytes
+    /// Set the FSM input source.\
+    /// Referred to as `SINMUX` in AN5907.\
+    /// This instruction takes up two bytes.
     SetFsmSource(FsmSource),
-    /// Two bytes
+    /// Set a new value for (short) timer 3.\
+    /// Referred to as `STIMER3` in AN5907.\
+    /// This instruction takes up two bytes.
     SetTimer3(u8),
-    /// Two bytes
+    /// Set a new value for (short) timer 4.\
+    /// Referred to as `STIMER4` in AN5907.\
+    /// This instruction takes up two bytes.
     SetTimer4(u8),
-    /// One byte
+    /// Increment the long counter value. Note that this value is stored
+    /// in FSM_LONG_COUNTER_L and FSM_LONG_COUNTER_H (0x48 and 0x49) in
+    /// the embedded functions registers, so it is shared between all FSMs.\
+    /// Referred to as `INCR` in AN5907.\
+    /// This instruction takes up one byte.
     IncrementLongCounter,
-    /// One byte
+    /// Decrement the long counter value. Note that this value is stored
+    /// in FSM_LONG_COUNTER_L and FSM_LONG_COUNTER_H (0x48 and 0x49) in
+    /// the embedded functions registers, so it is shared between all FSMs.\
+    /// Referred to as `DECR` in AN5907.\
+    /// This instruction takes up one byte.
     DecrementLongCounter,
-    /// One byte
+    /// Reset the long counter value. Note that this value is stored
+    /// in FSM_LONG_COUNTER_L and FSM_LONG_COUNTER_H (0x48 and 0x49) in
+    /// the embedded functions registers, so it is shared between all FSMs.\
+    /// Referred to as `RSTLC` in AN5907.\
+    /// This instruction takes up one byte.
     ResetLongCounter,
-    /// One byte
+    /// Set the number of conditions to be executed per incoming sample:
+    /// + If set to [`ConditionsPerSample::OneConditionPerSample`], only one
+    /// condition may be executed per incoming sample. The FSM then waits for
+    /// a new sample.
+    /// + If set to [`ConditionsPerSample::ManyConditionsPerSample`],
+    /// conditions are continually executed on any single sample until this
+    /// value is set back to [`ConditionsPerSample::OneConditionPerSample`].
     SetConditionsPerSample(ConditionsPerSample),
-    /// Four bytes
+    /// Jumps the program pointer to either of two possible jump addresses once
+    /// the condition is decided. Addresses are relative to the current FSM,
+    /// i.e., 0x00 refers to the CONFIG_A byte.\
+    /// Referred to as `JMP` in AN5907.\
+    /// This instruction takes up four bytes.
     Jump {
         /// The two conditions for the jump.
         condition: Branch,
-        /// The address to jump to if condition A becomes valid.
+        /// The address to jump to if condition A becomes valid. 0x00 refers to
+        /// the CONFIG_A byte.
         jump_addr_a: u8,
-        /// The address to jump to if condition B becomes valid.
+        /// The address to jump to if condition B becomes valid. 0x00 refers to
+        /// the CONFIG_A byte.
         jump_addr_b: u8,
     },
-    /// One byte
+    /// Clear the integrated gyroscope angles. By default, integrated gyroscope
+    /// angles are cleared every time a `next` or `reset` condition becomes
+    /// valid, however after executing this instruction they will only be
+    /// cleared when this instruction is executed or when a `reset` condition
+    /// becomes valid.\
+    /// Referred to as `CANGLE` in AN5907.\
+    /// This instruction takes up one byte.
     ClearIntegratedGyroscope,
-    /// Two bytes
-    SetMaskA(Mask),
-    /// Two bytes
-    SetMaskB(Mask),
-    /// Two bytes
-    SetMaskC(Mask),
-    /// One byte
+    /// Set a new `value` to the mask specified by `id`, and reset the TAM to
+    /// this value.\
+    /// Corresponds to `SMA`, `SMB` and `SMC` in AN5907.\
+    /// This instruction takes up two bytes.
+    SetMask {
+        /// Which mask to update.
+        id: MaskID,
+        /// The new value to set the mask to.
+        value: Mask,
+    },
+    /// Set the TimeCounter reset mode:
+    /// + If set to [`TimeCounterMode::PreserveOnNext`], the TimeCounter
+    /// remains unchanged when a `next` condition is taken.
+    /// + If set to [`TimeCounterMode::ResetOnNext`], the TimeCounter is reset
+    /// when a `next` condition is taken (default).\
+    /// Corresponds to `SCTC0` and `SCTC1` in AN5907.\
+    /// This instruction takes up one byte.
     SetTimeCounterMode(TimeCounterMode),
+    /// Set which conditions should lead to the generation of an interrupt:
+    /// + If set to [`InterruptMode::InterruptIfOUTSUpdated`], an interrupt
+    /// will be generated whenever the OUTS register for this FSM is written
+    /// to.
+    /// + If set to [`InterruptMode::InterruptIfOUTSChanged`], an interrupt
+    /// will be generated whenever the OUTS register for this FSM is both
+    /// written to and the new value differs from the old value.
+    /// + If set to [`InterruptMode::NoInterruptFromSettingOUTS`], writing to
+    /// the OUTS register for this FSM will not generate an interrupt.
     /// One byte
     SetInterruptMode(InterruptMode),
-    /// One byte
+    /// Wait until a condition is decided before either jumping to the reset
+    /// pointer or to the next instruction. The first condition of the branch
+    /// is the reset condition, the second condition of the branch is the next
+    /// condition. Note that some combinations of conditions are nonsensical,
+    /// so these opcodes are instead used for instruction.\
+    /// Referred to as `RESET/NEXT` in AN5907.\
+    /// This instruction takes up one byte.
     ResetOrNext(Branch),
 }
 
@@ -408,15 +470,24 @@ impl FsmInstruction {
                     res.push(*jump_addr_b)?;
                 }
                 FsmInstruction::ClearIntegratedGyroscope => res.push(0x42)?,
-                FsmInstruction::SetMaskA(mask) => {
+                FsmInstruction::SetMask {
+                    id: MaskID::MaskA,
+                    value: mask,
+                } => {
                     res.push(0x43)?;
                     res.push(mask.into_bytes()[0])?;
                 }
-                FsmInstruction::SetMaskB(mask) => {
+                FsmInstruction::SetMask {
+                    id: MaskID::MaskB,
+                    value: mask,
+                } => {
                     res.push(0xdf)?;
                     res.push(mask.into_bytes()[0])?;
                 }
-                FsmInstruction::SetMaskC(mask) => {
+                FsmInstruction::SetMask {
+                    id: MaskID::MaskC,
+                    value: mask,
+                } => {
                     res.push(0xfe)?;
                     res.push(mask.into_bytes()[0])?;
                 }
