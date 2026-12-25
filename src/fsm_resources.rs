@@ -1,9 +1,13 @@
+//! FSM resources are the features that must be enabled in the fixed data section
+//! then configured in the variable data section. Some instructions require certain
+//! resources to be configured.
+
 mod mask;
 mod thresh;
 
-pub use mask::{Mask, NoMasks, NumMasks, OneMask, ThreeMasks, TwoMasks};
+pub use mask::{Mask, NoMasks, MaskResource, OneMask, ThreeMasks, TwoMasks};
 pub use thresh::{
-    HasOneThresh, HasThreeThreshes, HasTwoThreshes, NoThreshes, NumThreshes, OneThresh,
+    HasOneThresh, HasThreeThreshes, HasTwoThreshes, NoThreshes, ThreshResource, OneThresh,
     ThreeThreshes, TwoThreshes,
 };
 

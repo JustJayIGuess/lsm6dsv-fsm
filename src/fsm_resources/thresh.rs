@@ -2,38 +2,48 @@ use half::f16;
 
 use crate::fsm_resources::FsmResource;
 
-
-pub trait NumThreshes: FsmResource {}
-pub trait HasOneThresh: NumThreshes {}
+/// A trait implemented by types representing threshold resources.
+pub trait ThreshResource: FsmResource {}
+/// A trait implemented by types representing threshold resources where
+/// there is at least one threshold value.
+pub trait HasOneThresh: ThreshResource {}
+/// A trait implemented by types representing threshold resources where
+/// there is at least two threshold values.
 pub trait HasTwoThreshes: HasOneThresh {}
+/// A trait implemented by types representing threshold resources where
+/// there are three threshold values.
 pub trait HasThreeThreshes: HasTwoThreshes {}
 
+/// A type representing FSMs without any thresholds.
 pub struct NoThreshes;
 impl FsmResource for NoThreshes {
     const VARIABLE_DATA_SIZE: usize = 0;
 }
-impl NumThreshes for NoThreshes {}
+impl ThreshResource for NoThreshes {}
 
+/// A type representing FSMs with one threshold.
 pub struct OneThresh(pub f16);
 impl FsmResource for OneThresh {
     const VARIABLE_DATA_SIZE: usize = 2;
 }
-impl NumThreshes for OneThresh {}
+impl ThreshResource for OneThresh {}
 impl HasOneThresh for OneThresh {}
 
+/// A type representing FSMs with two thresholds.
 pub struct TwoThreshes(pub f16, pub f16);
 impl FsmResource for TwoThreshes {
     const VARIABLE_DATA_SIZE: usize = 4;
 }
-impl NumThreshes for TwoThreshes {}
+impl ThreshResource for TwoThreshes {}
 impl HasOneThresh for TwoThreshes {}
 impl HasTwoThreshes for TwoThreshes {}
 
+/// A type representing FSMs with three thresholds.
 pub struct ThreeThreshes(pub f16, pub f16, pub f16);
 impl FsmResource for ThreeThreshes {
     const VARIABLE_DATA_SIZE: usize = 6;
 }
-impl NumThreshes for ThreeThreshes {}
+impl ThreshResource for ThreeThreshes {}
 impl HasOneThresh for ThreeThreshes {}
 impl HasTwoThreshes for ThreeThreshes {}
 impl HasThreeThreshes for ThreeThreshes {}

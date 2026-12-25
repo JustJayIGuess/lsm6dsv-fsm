@@ -1,6 +1,10 @@
+//! A crate for generating code to write to the LSM6DSV to use the on-board
+//! finite state machines (FSMs).
+
 #![no_std]
+#![deny(missing_docs)]
 
 mod fixed_data_section;
-mod fsm;
-mod fsm_resources;
-mod instructions;
+pub mod fsm;
+pub mod fsm_resources;
+pub mod instructions;

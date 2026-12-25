@@ -1,66 +1,115 @@
+//! Definitions and functionality regarding FSM instructions written to the
+//! instruction section.
+
 use half::f16;
 use heapless::Vec;
 use modular_bitfield::{Specifier, bitfield};
 
 use crate::fsm_resources::Mask;
 
+/// Identifiers for the three masks that can be stored in the variable data
+/// section.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MaskID {
-    A,
-    B,
-    C,
+    /// The first mask.
+    MaskA,
+    /// The second mask. [MaskA](`MaskID::MaskA`) must also be present
+    /// for this to be present.
+    MaskB,
+    /// The third mask. [MaskA](`MaskID::MaskA`) and [MaskB](`MaskID::MaskB`)
+    /// must each also be present for this to be present.
+    MaskC,
 }
 
+/// Whether the FSM will use Thresh1 or Thresh2 when checking conditions
+/// such as `GNTH1` ([`Condition::AnyGreaterThresh1Or3`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Thresh1Or3ID {
+    /// Use Thresh1 and ignore Thresh3 if present.
     #[default]
     One,
+    /// Use Thresh3 instead of Thresh1.
     Three,
 }
 
+/// Which comparison mode the FSM will use when checking conditions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ComparisonMode {
+    /// Compare absolute values of threshold and value.
     Unsigned,
+    /// Compare signed values of threshold and value.
     #[default]
     Signed,
 }
 
+/// Whether to preserve or reset the Temporary Axis Mask (TAM) when
+/// a `next` condition becomes valid in a [`FsmInstruction::ResetOrNext`]
+/// instruction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TAMResetMode {
+    /// Preserve the TAM when a `next` condition becomes valid.
     #[default]
     PreserveOnNext,
+    /// Reset the TAM to the selected mask when a `next` condition
+    /// becomes valid.
     ResetOnNext,
 }
 
+/// Possible sources for data that the FSM will process. Note that
+/// [`FsmSource::LongCounterValue`] requires the `ExtendedSinmux`
+/// feature to be enabled (TODO).\
+/// Note that this is referred to as `SINMUX` in AN5907.
 #[derive(Specifier, Debug, Clone, Copy, PartialEq, Eq)]
 #[bits = 8]
 pub enum FsmSource {
+    /// Take accelerometer as input (in `g`s).
     Accelerometer = 0x0,
+    /// Take gyroscope as input (in `rad/s`).
     Gyroscope = 0x1,
+    /// Take external sensor data as input.
     ExternalSensor = 0x2,
+    /// Take integrated gyroscope angles as input (in `rad`s).
     IntegratedGyroscope = 0x7,
+    /// Take the long counter value as input (requires `ExtendedSinmux`) (TODO).
     LongCounterValue = 0x8,
 }
 
+/// Controls the number of conditions that can be executed per incoming
+/// sample.\
+/// Note that this is referred to as `THRXYZ0/THRXYZ1` in AN5907.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ConditionsPerSample {
+    /// Execute only a single condition per incoming sample, then wait for a
+    /// new sample.
     #[default]
     OneConditionPerSample,
+    /// Execute conditions on any single sample until this setting is set back to
+    /// [`ConditionsPerSample::ManyConditionsPerSample`].
     ManyConditionsPerSample,
 }
 
+/// Whether to preserve or reset the time counter when a `next` condition becomes
+/// valid in a [`FsmInstruction::ResetOrNext`] instruction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TimeCounterMode {
+    /// Reset the time counter when `next` conditions become valid.
     #[default]
     ResetOnNext,
+    /// Preserve the time counter when `next` conditions becomes valid.
     PreserveOnNext,
 }
 
+/// Which conditions should lead to interrupt generation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum InterruptMode {
+    /// Generate an interrupt any time the OUTS register for this FSM is
+    /// written to (even if it remains the same as the previous value).
     #[default]
     InterruptIfOUTSUpdated,
+    /// Generate an interrupt any time the OUTS register for this FSM is
+    /// written to and the new value is different to the previous value.
     InterruptIfOUTSChanged,
+    /// Don't generate interrupts when the OUTS register is written to.
     NoInterruptFromSettingOUTS,
 }
 
@@ -108,9 +157,11 @@ pub enum FsmInstruction {
         /// The value to write at `addr`.
         value: u8,
     },
-    // This instruction takes up three bytes.
+    /// This instruction takes up three bytes. TODO
     SetRegisterValue {
+        /// The address of the register, TODO
         addr: u8,
+        /// The value to write to the register TODO
         value: u8,
     },
     /// Select which mask will be used.\
@@ -172,8 +223,11 @@ pub enum FsmInstruction {
     SetConditionsPerSample(ConditionsPerSample),
     /// Four bytes
     Jump {
+        /// The two conditions for the jump.
         condition: Branch,
+        /// The address to jump to if condition A becomes valid.
         jump_addr_a: u8,
+        /// The address to jump to if condition B becomes valid.
         jump_addr_b: u8,
     },
     /// One byte
@@ -269,8 +323,9 @@ pub enum Condition {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Branch {
     /// The first condition
-    condition_a: Condition,
-    condition_b: Condition,
+    pub condition_a: Condition,
+    /// The second condition
+    pub condition_b: Condition,
 }
 
 impl FsmInstruction {
@@ -297,9 +352,9 @@ impl FsmInstruction {
                     res.push(*value)?;
                 }
                 FsmInstruction::SelectMask(mask_id) => res.push(match mask_id {
-                    MaskID::A => 0x66,
-                    MaskID::B => 0x77,
-                    MaskID::C => 0x88,
+                    MaskID::MaskA => 0x66,
+                    MaskID::MaskB => 0x77,
+                    MaskID::MaskC => 0x88,
                 })?,
                 FsmInstruction::OutputAndSignal => res.push(0x99)?,
                 FsmInstruction::SetThresh1(value) => {

@@ -1,8 +1,12 @@
+//! Functionality regarding a single Finite State Machine (FSM)
+//!
+//! Note: eventually this will have functionality to emulate the FSM for testing.
+
 use half::f16;
 use heapless::Vec;
 
 use crate::{
-    fsm_resources::{HasOneThresh, HasThreeThreshes, HasTwoThreshes, NumMasks, NumThreshes},
+    fsm_resources::{HasOneThresh, HasThreeThreshes, HasTwoThreshes, MaskResource, ThreshResource},
     instructions::FsmInstruction,
 };
 
@@ -14,20 +18,24 @@ const FIXED_DATA_SECTION_SIZE: usize = 6;
 /// A single Finite State Machine (FSM).
 /// The type generics indicate which resources are available to this FSM.
 #[derive(Debug)]
-pub struct Fsm<T: NumThreshes, M: NumMasks> {
-    threshes: T,
-    masks: M,
+pub struct Fsm<T: ThreshResource, M: MaskResource> {
+    // The thresholds of this FSM.
+    initial_threshes: T,
+    // The masks of this FSM.
+    initial_masks: M,
+    // The instructions added to the FSM program so far.
     instructions: Vec<FsmInstruction, MAX_INSTRUCTIONS>,
+    // The length that the program will take up in memory so far.
     program_length: usize,
 }
 
 // Applies to all Fsm's
-impl<T: NumThreshes, M: NumMasks> Fsm<T, M> {
+impl<T: ThreshResource, M: MaskResource> Fsm<T, M> {
     /// Create a new [`Fsm`]
-    pub fn new(threshes: T, masks: M) -> Self {
+    pub fn new(initial_threshes: T, initial_masks: M) -> Self {
         Self {
-            threshes,
-            masks,
+            initial_threshes,
+            initial_masks,
             instructions: Vec::new(),
             program_length: FIXED_DATA_SECTION_SIZE + T::VARIABLE_DATA_SIZE + M::VARIABLE_DATA_SIZE,
         }
@@ -35,6 +43,7 @@ impl<T: NumThreshes, M: NumMasks> Fsm<T, M> {
 
     // This is not exposed as it is unchecked - it should not be possible for users to
     // add instructions that require resources that this Fsm doesn't possess
+    // Note also: this might be changed to fn _(self) -> Self to consume the Fsm but idk yet.
     fn push_instruction(&mut self, instruction: FsmInstruction) -> Result<(), FsmInstruction> {
         self.program_length += instruction.byte_len();
         self.instructions.push(instruction)
@@ -46,8 +55,9 @@ impl<T: NumThreshes, M: NumMasks> Fsm<T, M> {
 // resources present.
 
 // Impl that will apply to all FSMs that have at least one thresh as a resource.
-impl<T: HasOneThresh, M: NumMasks> Fsm<T, M> {
+impl<T: HasOneThresh, M: MaskResource> Fsm<T, M> {
     // Example of how instructions will be done
+    /// Set a new value for Thresh1 in the FSM.
     pub fn set_thresh_1(&mut self, thresh: f16) -> Result<(), FsmInstruction> {
         self.push_instruction(FsmInstruction::SetThresh1(thresh))
     }
@@ -57,7 +67,7 @@ impl<T: HasOneThresh, M: NumMasks> Fsm<T, M> {
 }
 
 // Impl that will apply to all FSMs that have at least two threshes as a resource.
-impl<T: HasTwoThreshes, M: NumMasks> Fsm<T, M> {}
+impl<T: HasTwoThreshes, M: MaskResource> Fsm<T, M> {}
 
 // Impl that will apply to all FSMs that have at least three threshes as a resource.
-impl<T: HasThreeThreshes, M: NumMasks> Fsm<T, M> {}
+impl<T: HasThreeThreshes, M: MaskResource> Fsm<T, M> {}
