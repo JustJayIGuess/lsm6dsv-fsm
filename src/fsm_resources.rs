@@ -4,13 +4,15 @@
 
 mod mask;
 mod thresh;
+mod timer;
 
 pub(crate) use mask::MaskBitfield;
-pub use mask::{Mask, MaskResource, NoMasks, OneMask, ThreeMasks, TwoMasks};
-pub use thresh::{
-    HasOneThresh, HasThreeThreshes, HasTwoThreshes, NoThreshes, OneThresh, ThreeThreshes,
-    ThreshResource, TwoThreshes,
+pub use mask::{
+    HasOneMask, HasThreeMasks, HasTwoMasks, Mask, MaskResource, NoMasks, OneMask, ThreeMasks,
+    TwoMasks,
 };
+pub use thresh::*;
+pub use timer::*;
 
 /// A resource for the FSM - these must be declared while the FSM is being
 /// written to the chip as they affect the size of the variable data section.

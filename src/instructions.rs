@@ -6,7 +6,7 @@ use heapless::Vec;
 use modular_bitfield::Specifier;
 
 use crate::{
-    conditions::Branch,
+    conditions::BranchBitfield,
     fsm_resources::{Mask, MaskBitfield},
 };
 
@@ -262,7 +262,7 @@ pub enum FsmInstruction {
     /// This instruction takes up four bytes.
     Jump {
         /// The two conditions for the jump.
-        condition: Branch,
+        condition: BranchBitfield,
         /// The address to jump to if condition A becomes valid. 0x00 refers to
         /// the CONFIG_A byte.
         jump_addr_a: FsmAddress,
@@ -314,7 +314,7 @@ pub enum FsmInstruction {
     /// so these opcodes are instead used for instruction.\
     /// Referred to as `RESET/NEXT` in AN5907.\
     /// This instruction takes up one byte.
-    ResetOrNext(Branch),
+    ResetOrNext(BranchBitfield),
 }
 
 impl FsmInstruction {

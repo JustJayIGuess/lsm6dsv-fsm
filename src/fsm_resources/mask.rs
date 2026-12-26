@@ -64,6 +64,15 @@ impl From<Mask> for MaskBitfield {
 
 /// A trait implemented by types representing a mask resource.
 pub trait MaskResource: FsmResource {}
+/// A trait implemented by types representing a mask resource with
+/// at least one mask.
+pub trait HasOneMask: MaskResource {}
+/// A trait implemented by types representing a mask resource with
+/// at least two masks.
+pub trait HasTwoMasks: HasOneMask {}
+/// A trait implemented by types representing a mask resource with
+/// at least three masks.s
+pub trait HasThreeMasks: HasTwoMasks {}
 
 /// A type representing FSMs with no masks.
 pub struct NoMasks;
@@ -71,6 +80,34 @@ impl FsmResource for NoMasks {
     const VARIABLE_DATA_SIZE: usize = 0;
 }
 impl MaskResource for NoMasks {}
+
+/// A type representing FSMs with one mask.
+pub struct OneMask(pub Mask);
+impl FsmResource for OneMask {
+    const VARIABLE_DATA_SIZE: usize = 2;
+}
+impl MaskResource for OneMask {}
+impl HasOneMask for OneMask {}
+
+/// A type representing FSMs with two masks.
+pub struct TwoMasks(pub Mask, pub Mask);
+impl FsmResource for TwoMasks {
+    const VARIABLE_DATA_SIZE: usize = 4;
+}
+impl MaskResource for TwoMasks {}
+impl HasOneMask for TwoMasks {}
+impl HasTwoMasks for TwoMasks {}
+
+/// A type representing FSMs with three masks.
+pub struct ThreeMasks(pub Mask, pub Mask, pub Mask);
+impl FsmResource for ThreeMasks {
+    const VARIABLE_DATA_SIZE: usize = 6;
+}
+impl MaskResource for ThreeMasks {}
+impl HasOneMask for ThreeMasks {}
+impl HasTwoMasks for ThreeMasks {}
+impl HasThreeMasks for ThreeMasks {}
+
 impl From<OneMask> for NoMasks {
     fn from(_value: OneMask) -> Self {
         Self
@@ -86,13 +123,6 @@ impl From<ThreeMasks> for NoMasks {
         Self
     }
 }
-
-/// A type representing FSMs with one mask.
-pub struct OneMask(pub Mask);
-impl FsmResource for OneMask {
-    const VARIABLE_DATA_SIZE: usize = 2;
-}
-impl MaskResource for OneMask {}
 impl From<TwoMasks> for OneMask {
     fn from(value: TwoMasks) -> Self {
         OneMask(value.0)
@@ -103,22 +133,8 @@ impl From<ThreeMasks> for OneMask {
         OneMask(value.0)
     }
 }
-
-/// A type representing FSMs with two masks.
-pub struct TwoMasks(pub Mask, pub Mask);
-impl FsmResource for TwoMasks {
-    const VARIABLE_DATA_SIZE: usize = 4;
-}
-impl MaskResource for TwoMasks {}
 impl From<ThreeMasks> for TwoMasks {
     fn from(value: ThreeMasks) -> Self {
         TwoMasks(value.0, value.1)
     }
 }
-
-/// A type representing FSMs with three masks.
-pub struct ThreeMasks(pub Mask, pub Mask, pub Mask);
-impl FsmResource for ThreeMasks {
-    const VARIABLE_DATA_SIZE: usize = 6;
-}
-impl MaskResource for ThreeMasks {}

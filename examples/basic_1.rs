@@ -1,7 +1,6 @@
-use half::f16;
 use lsm6dsv_fsm::{
     fsm::{Fsm, FsmOutOfProgramMemoryError},
-    fsm_resources::{Mask, OneMask, OneThresh, TwoThreshes},
+    fsm_resources::{Mask, NoTimers, OneMask, TwoThreshes},
 };
 
 fn main() -> Result<(), FsmOutOfProgramMemoryError> {
@@ -12,9 +11,10 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
             pos_v: true,
             ..Default::default()
         }),
+        NoTimers,
     );
 
-    let addr_set_thr = fsm.set_thresh_1(0.75)?;
+    let _addr_set_thr = fsm.set_thresh_1(0.75)?;
 
     Ok(())
 }

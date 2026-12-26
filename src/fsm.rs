@@ -2,12 +2,17 @@
 //!
 //! Note: eventually this will have functionality to emulate the FSM for testing.
 
-use heapless::Vec;
+mod condition_getters;
 
 use crate::{
-    fsm_resources::{HasOneThresh, HasThreeThreshes, HasTwoThreshes, MaskResource, ThreshResource},
+    fsm_resources::{
+        HasOneMask, HasOneThresh, HasThreeThreshes, HasTwoThreshes, MaskResource, ThreshResource,
+        TimerResource,
+    },
     instructions::{FsmAddress, FsmInstruction},
 };
+
+use heapless::Vec;
 
 /// The maximum number of instructions possible in a program, in bytes
 const MAX_INSTRUCTIONS: usize = 250;
@@ -17,13 +22,16 @@ const FIXED_DATA_SECTION_SIZE: usize = 6;
 /// A single Finite State Machine (FSM).
 /// The type generics indicate which resources are available to this FSM.
 #[derive(Debug)]
-pub struct Fsm<T: ThreshResource, M: MaskResource> {
+pub struct Fsm<TH: ThreshResource, MA: MaskResource, TI: TimerResource> {
     // The initial thresholds of this FSM. The values may change but
     // the number of thresholds cannot.
-    initial_threshes: T,
+    initial_threshes: TH,
     // The initial masks of this FSM. The values may change but the
     // number of masks cannot.
-    initial_masks: M,
+    initial_masks: MA,
+    // The initial timers of this FSM. The values may change but the
+    // number of timers cannot.
+    initial_timers: TI,
     // The instructions added to the FSM program so far.
     instructions: Vec<FsmInstruction, MAX_INSTRUCTIONS>,
     // The length that the program will take up in memory so far.
@@ -36,14 +44,17 @@ pub struct Fsm<T: ThreshResource, M: MaskResource> {
 pub struct FsmOutOfProgramMemoryError;
 
 // Applies to all Fsm's
-impl<T: ThreshResource, M: MaskResource> Fsm<T, M> {
+impl<TH: ThreshResource, MA: MaskResource, TI: TimerResource> Fsm<TH, MA, TI> {
     /// Create a new [`Fsm`]
-    pub fn new(initial_threshes: T, initial_masks: M) -> Self {
+    pub fn new(initial_threshes: TH, initial_masks: MA, initial_timers: TI) -> Self {
         Self {
             initial_threshes,
             initial_masks,
+            initial_timers,
             instructions: Vec::new(),
-            program_length: FIXED_DATA_SECTION_SIZE + T::VARIABLE_DATA_SIZE + M::VARIABLE_DATA_SIZE,
+            program_length: FIXED_DATA_SECTION_SIZE
+                + TH::VARIABLE_DATA_SIZE
+                + MA::VARIABLE_DATA_SIZE,
         }
     }
 
@@ -75,8 +86,9 @@ impl<T: ThreshResource, M: MaskResource> Fsm<T, M> {
 // The following are examples of how I'll impl functionality for FSMs with different
 // resources present.
 
-// Impl that will apply to all FSMs that have at least one thresh as a resource.
-impl<T: HasOneThresh, M: MaskResource> Fsm<T, M> {
+// Impl that will apply to all FSMs that have at least one thresh and one mask
+// as resources.
+impl<TH: HasOneThresh, MA: HasOneMask, TI: TimerResource> Fsm<TH, MA, TI> {
     // Example of how instructions will be done
     /// Set a new value for Thresh1 in the FSM.
     pub fn set_thresh_1(&mut self, thresh: f32) -> Result<FsmAddress, FsmOutOfProgramMemoryError> {
@@ -88,7 +100,7 @@ impl<T: HasOneThresh, M: MaskResource> Fsm<T, M> {
 }
 
 // Impl that will apply to all FSMs that have at least two threshes as a resource.
-impl<T: HasTwoThreshes, M: MaskResource> Fsm<T, M> {
+impl<TH: HasTwoThreshes, MA: MaskResource, TI: TimerResource> Fsm<TH, MA, TI> {
     /// Set a new value for Thresh2 in the FSM.
     pub fn set_thresh_2(&mut self, thresh: f32) -> Result<FsmAddress, FsmOutOfProgramMemoryError> {
         self.push_instruction(FsmInstruction::SetThresh2(thresh))
@@ -96,4 +108,4 @@ impl<T: HasTwoThreshes, M: MaskResource> Fsm<T, M> {
 }
 
 // Impl that will apply to all FSMs that have at least three threshes as a resource.
-impl<T: HasThreeThreshes, M: MaskResource> Fsm<T, M> {}
+impl<TH: HasThreeThreshes, MA: MaskResource, TI: TimerResource> Fsm<TH, MA, TI> {}

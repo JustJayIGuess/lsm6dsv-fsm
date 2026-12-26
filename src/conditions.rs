@@ -78,13 +78,29 @@ pub(crate) enum Condition {
 
 /// A combination of two conditions indicating two possible directions
 /// for control flow to take once one condition is valid.
-#[bitfield]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Branch {
     /// The first condition
-    #[skip(setters)]
+    pub(crate) condition_a: Condition,
+    /// The second condition
+    pub(crate) condition_b: Condition,
+}
+
+/// A combination of two conditions indicating two possible directions
+/// for control flow to take once one condition is valid.
+#[bitfield]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct BranchBitfield {
+    /// The first condition
     condition_a: Condition,
     /// The second condition
-    #[skip(setters)]
     condition_b: Condition,
+}
+
+impl From<Branch> for BranchBitfield {
+    fn from(value: Branch) -> Self {
+        Self::new()
+            .with_condition_a(value.condition_a)
+            .with_condition_b(value.condition_b)
+    }
 }

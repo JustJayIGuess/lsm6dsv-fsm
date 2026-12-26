@@ -54,31 +54,26 @@ impl From<ThreeThreshes> for TwoThreshes {
         Self(value.0, value.1)
     }
 }
-
 impl From<ThreeThreshes> for OneThresh {
     fn from(value: ThreeThreshes) -> Self {
         Self(value.0)
     }
 }
-
 impl From<ThreeThreshes> for NoThreshes {
     fn from(_value: ThreeThreshes) -> Self {
         Self
     }
 }
-
 impl From<TwoThreshes> for OneThresh {
     fn from(value: TwoThreshes) -> Self {
         Self(value.0)
     }
 }
-
 impl From<TwoThreshes> for NoThreshes {
     fn from(_value: TwoThreshes) -> Self {
         Self
     }
 }
-
 impl From<OneThresh> for NoThreshes {
     fn from(_value: OneThresh) -> Self {
         Self
