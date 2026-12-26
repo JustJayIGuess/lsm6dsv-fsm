@@ -3,9 +3,17 @@
 
 use half::f16;
 use heapless::Vec;
-use modular_bitfield::{Specifier, bitfield};
+use modular_bitfield::Specifier;
 
-use crate::fsm_resources::Mask;
+use crate::{
+    conditions::Branch,
+    fsm_resources::{Mask, MaskBitfield},
+};
+
+/// An address relative to a particular FSM. 0x00 corresponds to the CONFIG_A
+/// byte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FsmAddress(pub u8);
 
 /// Identifiers for the three masks that can be stored in the variable data
 /// section.
@@ -153,7 +161,7 @@ pub enum FsmInstruction {
     SetFsmParameter {
         /// The address of the parameter, relative to the CONFIG_A byte
         /// of the FSM.
-        addr: u8,
+        addr: FsmAddress,
         /// The value to write at `addr`.
         value: u8,
     },
@@ -178,13 +186,14 @@ pub enum FsmInstruction {
     /// Set a new value for Thresh1.\
     /// Called `STHR1` in AN5907.\
     /// This instruction takes up three bytes.
-    SetThresh1(f16),
-    /// Set a new value for Thresh2.\
+    SetThresh1(f32),
+    /// Set a new value for Thresh2. Note that this f32 to internally
+    /// converted to an f16.\
     /// Called `STHR2` in AN5907.\
     /// This instruction takes up three bytes.
-    SetThresh2(f16),
+    SetThresh2(f32),
     /// Select whether Thresh1 or Thresh3 will be used for threshold
-    /// comparisons.\
+    /// comparisons. Note that this f32 to internally converted to an f16.\
     /// Corresponds to `SELTHR1` and `SELTHR3` in AN5907.\
     /// This instruction takes up one byte.
     SelectThresh1Or3(Thresh1Or3ID),
@@ -256,10 +265,10 @@ pub enum FsmInstruction {
         condition: Branch,
         /// The address to jump to if condition A becomes valid. 0x00 refers to
         /// the CONFIG_A byte.
-        jump_addr_a: u8,
+        jump_addr_a: FsmAddress,
         /// The address to jump to if condition B becomes valid. 0x00 refers to
         /// the CONFIG_A byte.
-        jump_addr_b: u8,
+        jump_addr_b: FsmAddress,
     },
     /// Clear the integrated gyroscope angles. By default, integrated gyroscope
     /// angles are cleared every time a `next` or `reset` condition becomes
@@ -308,88 +317,6 @@ pub enum FsmInstruction {
     ResetOrNext(Branch),
 }
 
-/// A nibble-encoded condition checked on each sample arriving to the FSM.
-#[derive(Specifier, Debug, Clone, Copy, PartialEq, Eq)]
-#[bits = 4]
-pub enum Condition {
-    /// This branch will never be taken.\
-    /// Called `NOP` in AN5907
-    Never = 0x0,
-    /// Wait until (long) timer 1 done.\
-    /// Requires resources: TimeCounter, Timer1.\
-    /// Called `TI1` in AN5907
-    Timer1Done = 0x1,
-    /// Wait until (long) timer 2 done.\
-    /// Requires resources: TimeCounter, Timer1, Timer2.\
-    /// Called `TI2` in AN5907
-    Timer2Done = 0x2,
-    /// Wait until (short) timer 3 done.\
-    /// Requires resources: TimeCounter, Timer3.\
-    /// Called `TI3` in AN5907
-    Timer3Done = 0x3,
-    /// Wait until (short) timer 4 done.\
-    /// Requires resources: TimeCounter, Timer3, Timer4.\
-    /// Called `TI4` in AN5907
-    Timer4Done = 0x4,
-    /// Wait until any axis (as per the selected mask) becomes greater than or equal to Thresh1
-    /// (or Thresh3 if it is selected over Thresh1).\
-    /// Requires resources: Thresh1, MaskA.\
-    /// Called `GNTH1` in AN5907
-    AnyGreaterThresh1Or3 = 0x5,
-    /// Wait until any axis (as per the selected mask) becomes greater than or equal to Thresh2.\
-    /// Requires resources: Thresh1, Thresh2, MaskA.\
-    /// Called `GNTH2` in AN5907
-    AnyGreaterThresh2 = 0x6,
-    /// Wait until any axis (as per the selected mask) becomes less than Thresh1
-    /// (or Thresh3 if it is selected over Thresh1).\
-    /// Requires resources: Thresh1, MaskA.\
-    /// Called `LNTH1` in AN5907
-    AnyLessThresh1Or3 = 0x7,
-    /// Wait until any axis (as per the selected mask) becomes less than Thresh2.\
-    /// Requires resources: Thresh1, Thresh2, MaskA.\
-    /// Called `LNTH2` in AN5907
-    AnyLessThresh2 = 0x8,
-    /// Wait until all axes (as per the selected mask) become greater than or equal to Thresh1
-    /// (or Thresh3 if it is selected over Thresh1).\
-    /// Require resources: Thresh1, MaskA.\
-    /// Called `GLTH1` in AN5907
-    AllGreaterThresh1Or3 = 0x9,
-    /// Wait until all axes (as per the selected mask) become less than Thresh1
-    /// (or Thresh3 if it is selected over Thresh1).\
-    /// Require resources: Thresh1, MaskA.\
-    /// Called `LLTH1` in AN5907
-    AllLessThresh1Or3 = 0xa,
-    /// Wait until any axis (as per the selected mask) becomes greater than or equal to -Thresh1
-    /// (or -Thresh3 if it is selected over Thresh1).\
-    /// Require resources: Thresh1, MaskA.\
-    /// Called `GRTH1` in AN5907
-    AnyGreaterNegThresh1Or3 = 0xb,
-    /// Wait until any axis (as per the selected mask) becomes less than -Thresh1
-    /// (or -Thresh3 if it is selected over Thresh1).\
-    /// Require resources: Thresh1, MaskA.\
-    /// Called `LRTH1` in AN5907
-    AnyLessNegThresh1Or3 = 0xc,
-    /// Wait until any axis (as per the selected mask) crosses zero with positive slope.\
-    /// Requires resources: PreviousAxisSign.\
-    /// Called `PZC`.
-    PositiveZeroCrossing = 0xd,
-    /// Wait until any axis (as per the selected mask) crosses zero with negative slope.\
-    /// Requires resources: PreviousAxisSign.\
-    /// Called `NZC`.
-    NegativeZeroCrossing = 0xe,
-}
-
-/// A combination of two conditions indicating two possible directions
-/// for control flow to take once one condition is valid.
-#[bitfield]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Branch {
-    /// The first condition
-    pub condition_a: Condition,
-    /// The second condition
-    pub condition_b: Condition,
-}
-
 impl FsmInstruction {
     /// Convert this instruction to raw bytes to be written to the instructions section
     /// of the FSM
@@ -403,7 +330,10 @@ impl FsmInstruction {
                 FsmInstruction::ContinueAndResetTAM => res.push(0x22)?,
                 FsmInstruction::SetResetPointerToNext => res.push(0x33)?,
                 FsmInstruction::ClearResetPointer => res.push(0x44)?,
-                FsmInstruction::SetFsmParameter { addr, value } => {
+                FsmInstruction::SetFsmParameter {
+                    addr: FsmAddress(addr),
+                    value,
+                } => {
                     res.push(0x55)?;
                     res.push(*addr)?;
                     res.push(*value)?;
@@ -421,13 +351,13 @@ impl FsmInstruction {
                 FsmInstruction::OutputAndSignal => res.push(0x99)?,
                 FsmInstruction::SetThresh1(value) => {
                     res.push(0xaa)?;
-                    let bytes = value.to_le_bytes();
+                    let bytes = f16::from_f32(*value).to_le_bytes();
                     res.push(bytes[0])?;
                     res.push(bytes[1])?;
                 }
                 FsmInstruction::SetThresh2(value) => {
                     res.push(0xbb)?;
-                    let bytes = value.to_le_bytes();
+                    let bytes = f16::from_f32(*value).to_le_bytes();
                     res.push(bytes[0])?;
                     res.push(bytes[1])?;
                 }
@@ -461,13 +391,13 @@ impl FsmInstruction {
                 ) => res.push(0xf8)?,
                 FsmInstruction::Jump {
                     condition,
-                    jump_addr_a,
-                    jump_addr_b,
+                    jump_addr_a: FsmAddress(addr_a),
+                    jump_addr_b: FsmAddress(addr_b),
                 } => {
                     res.push(0x41)?;
                     res.push(condition.into_bytes()[0])?;
-                    res.push(*jump_addr_a)?;
-                    res.push(*jump_addr_b)?;
+                    res.push(*addr_a)?;
+                    res.push(*addr_b)?;
                 }
                 FsmInstruction::ClearIntegratedGyroscope => res.push(0x42)?,
                 FsmInstruction::SetMask {
@@ -475,21 +405,21 @@ impl FsmInstruction {
                     value: mask,
                 } => {
                     res.push(0x43)?;
-                    res.push(mask.into_bytes()[0])?;
+                    res.push(MaskBitfield::from(*mask).into_bytes()[0])?;
                 }
                 FsmInstruction::SetMask {
                     id: MaskID::MaskB,
                     value: mask,
                 } => {
                     res.push(0xdf)?;
-                    res.push(mask.into_bytes()[0])?;
+                    res.push(MaskBitfield::from(*mask).into_bytes()[0])?;
                 }
                 FsmInstruction::SetMask {
                     id: MaskID::MaskC,
                     value: mask,
                 } => {
                     res.push(0xfe)?;
-                    res.push(mask.into_bytes()[0])?;
+                    res.push(MaskBitfield::from(*mask).into_bytes()[0])?;
                 }
                 FsmInstruction::SetTimeCounterMode(TimeCounterMode::ResetOnNext) => {
                     res.push(0x5b)?

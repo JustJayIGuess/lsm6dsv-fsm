@@ -4,6 +4,7 @@
 #![no_std]
 #![deny(missing_docs)]
 
+pub mod conditions;
 mod fixed_data_section;
 pub mod fsm;
 pub mod fsm_resources;

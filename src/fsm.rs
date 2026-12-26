@@ -2,12 +2,11 @@
 //!
 //! Note: eventually this will have functionality to emulate the FSM for testing.
 
-use half::f16;
 use heapless::Vec;
 
 use crate::{
     fsm_resources::{HasOneThresh, HasThreeThreshes, HasTwoThreshes, MaskResource, ThreshResource},
-    instructions::FsmInstruction,
+    instructions::{FsmAddress, FsmInstruction},
 };
 
 /// The maximum number of instructions possible in a program, in bytes
@@ -31,6 +30,11 @@ pub struct Fsm<T: ThreshResource, M: MaskResource> {
     program_length: usize,
 }
 
+/// Error indicating that the FSM cannot fit more contents in its 256 bytes of
+/// memory.
+#[derive(Debug)]
+pub struct FsmOutOfProgramMemoryError;
+
 // Applies to all Fsm's
 impl<T: ThreshResource, M: MaskResource> Fsm<T, M> {
     /// Create a new [`Fsm`]
@@ -46,9 +50,24 @@ impl<T: ThreshResource, M: MaskResource> Fsm<T, M> {
     // This is not exposed as it is unchecked - it should not be possible for users to
     // add instructions that require resources that this Fsm doesn't possess
     // Note also: this might be changed to fn _(self) -> Self to consume the Fsm but idk yet.
-    fn push_instruction(&mut self, instruction: FsmInstruction) -> Result<(), FsmInstruction> {
+    //
+    /// Push an instruction to the FSM. If successful, this returns the FSM
+    /// address of the instruction. If the FSM cannot fit the new instruction,
+    /// an FsmOutOfProgramMemoryError is returned.
+    fn push_instruction(
+        &mut self,
+        instruction: FsmInstruction,
+    ) -> Result<FsmAddress, FsmOutOfProgramMemoryError> {
+        let addr = FsmAddress(
+            self.program_length
+                .try_into()
+                .or(Err(FsmOutOfProgramMemoryError))?,
+        );
         self.program_length += instruction.byte_len();
-        self.instructions.push(instruction)
+        self.instructions
+            .push(instruction)
+            .and(Ok(addr))
+            .or(Err(FsmOutOfProgramMemoryError))
     }
 }
 
@@ -60,7 +79,7 @@ impl<T: ThreshResource, M: MaskResource> Fsm<T, M> {
 impl<T: HasOneThresh, M: MaskResource> Fsm<T, M> {
     // Example of how instructions will be done
     /// Set a new value for Thresh1 in the FSM.
-    pub fn set_thresh_1(&mut self, thresh: f16) -> Result<(), FsmInstruction> {
+    pub fn set_thresh_1(&mut self, thresh: f32) -> Result<FsmAddress, FsmOutOfProgramMemoryError> {
         self.push_instruction(FsmInstruction::SetThresh1(thresh))
     }
     // ^ instruction should be done like this so that only valid instructions
@@ -69,7 +88,12 @@ impl<T: HasOneThresh, M: MaskResource> Fsm<T, M> {
 }
 
 // Impl that will apply to all FSMs that have at least two threshes as a resource.
-impl<T: HasTwoThreshes, M: MaskResource> Fsm<T, M> {}
+impl<T: HasTwoThreshes, M: MaskResource> Fsm<T, M> {
+    /// Set a new value for Thresh2 in the FSM.
+    pub fn set_thresh_2(&mut self, thresh: f32) -> Result<FsmAddress, FsmOutOfProgramMemoryError> {
+        self.push_instruction(FsmInstruction::SetThresh2(thresh))
+    }
+}
 
 // Impl that will apply to all FSMs that have at least three threshes as a resource.
 impl<T: HasThreeThreshes, M: MaskResource> Fsm<T, M> {}

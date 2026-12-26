@@ -5,10 +5,11 @@
 mod mask;
 mod thresh;
 
-pub use mask::{Mask, NoMasks, MaskResource, OneMask, ThreeMasks, TwoMasks};
+pub(crate) use mask::MaskBitfield;
+pub use mask::{Mask, MaskResource, NoMasks, OneMask, ThreeMasks, TwoMasks};
 pub use thresh::{
-    HasOneThresh, HasThreeThreshes, HasTwoThreshes, NoThreshes, ThreshResource, OneThresh,
-    ThreeThreshes, TwoThreshes,
+    HasOneThresh, HasThreeThreshes, HasTwoThreshes, NoThreshes, OneThresh, ThreeThreshes,
+    ThreshResource, TwoThreshes,
 };
 
 /// A resource for the FSM - these must be declared while the FSM is being
