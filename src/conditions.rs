@@ -92,8 +92,10 @@ pub struct Branch {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct BranchBitfield {
     /// The first condition
+    #[allow(unused)]
     condition_a: Condition,
     /// The second condition
+    #[allow(unused)]
     condition_b: Condition,
 }
 

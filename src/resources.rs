@@ -2,15 +2,18 @@
 //! then configured in the variable data section. Some instructions require certain
 //! resources to be configured.
 
+mod decimation;
+mod features;
+mod fixed_data_section;
 mod mask;
 mod thresh;
 mod timer;
-mod fixed_data_section;
 
+pub use decimation::*;
+pub use features::*;
 pub(crate) use mask::MaskBitfield;
 pub use mask::{
-    HasOneMask, HasThreeMasks, HasTwoMasks, Mask, MaskResource, NoMasks, OneMask, ThreeMasks,
-    TwoMasks,
+    AnyMasks, HasOneMask, HasThreeMasks, HasTwoMasks, Mask, NoMasks, OneMask, ThreeMasks, TwoMasks,
 };
 pub use thresh::*;
 pub use timer::*;

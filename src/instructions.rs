@@ -7,7 +7,7 @@ use modular_bitfield::Specifier;
 
 use crate::{
     conditions::{Branch, BranchBitfield},
-    fsm_resources::{Mask, MaskBitfield},
+    resources::{Mask, MaskBitfield},
 };
 
 /// An address relative to a particular FSM. 0x00 corresponds to the CONFIG_A

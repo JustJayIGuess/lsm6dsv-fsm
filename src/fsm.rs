@@ -4,13 +4,15 @@
 
 mod available_conditions;
 
+use core::marker::PhantomData;
+
 use crate::{
     fsm::available_conditions::FsmConditions,
-    fsm_resources::{
-        HasOneMask, HasOneThresh, HasThreeThreshes, HasTwoThreshes, MaskResource, ThreshResource,
-        TimerResource,
-    },
     instructions::{FsmAddress, FsmInstruction},
+    resources::{
+        AnyAngleIntegration, AnyDecimation, AnyInputs, AnyMasks, AnyPreviousAxisSign, AnyThreshes,
+        AnyTimers, HasOneMask, HasOneThresh, HasTwoThreshes,
+    },
 };
 
 use heapless::Vec;
@@ -23,7 +25,16 @@ const FIXED_DATA_SECTION_SIZE: usize = 6;
 /// A single Finite State Machine (FSM).
 /// The type generics indicate which resources are available to this FSM.
 #[derive(Debug)]
-pub struct Fsm<TH: ThreshResource, MA: MaskResource, TI: TimerResource> {
+#[allow(unused)]
+pub struct Fsm<
+    TH: AnyThreshes,
+    MA: AnyMasks,
+    TI: AnyTimers,
+    DEC: AnyDecimation,
+    XIN: AnyInputs,
+    INT: AnyAngleIntegration,
+    PAS: AnyPreviousAxisSign,
+> {
     // The initial thresholds of this FSM. The values may change but
     // the number of thresholds cannot.
     initial_threshes: TH,
@@ -33,6 +44,14 @@ pub struct Fsm<TH: ThreshResource, MA: MaskResource, TI: TimerResource> {
     // The initial timers of this FSM. The values may change but the
     // number of timers cannot.
     initial_timers: TI,
+    // The decimation of the samples.
+    decimation: DEC,
+
+    // Boolean features
+    _extended_inputs: PhantomData<XIN>,
+    _angle_integration: PhantomData<INT>,
+    _previous_axis_sign: PhantomData<PAS>,
+
     // The instructions added to the FSM program so far.
     instructions: Vec<FsmInstruction, MAX_INSTRUCTIONS>,
     // The length that the program will take up in memory so far.
@@ -45,24 +64,47 @@ pub struct Fsm<TH: ThreshResource, MA: MaskResource, TI: TimerResource> {
 pub struct FsmOutOfProgramMemoryError;
 
 // Applies to all Fsm's
-impl<TH: ThreshResource, MA: MaskResource, TI: TimerResource> Fsm<TH, MA, TI> {
+impl<
+    THR: AnyThreshes,
+    MSK: AnyMasks,
+    TIM: AnyTimers,
+    DEC: AnyDecimation,
+    XIN: AnyInputs,
+    INT: AnyAngleIntegration,
+    PAS: AnyPreviousAxisSign,
+> Fsm<THR, MSK, TIM, DEC, XIN, INT, PAS>
+{
     /// Create a new [`Fsm`]
-    pub fn new(initial_threshes: TH, initial_masks: MA, initial_timers: TI) -> Self {
+    pub fn new(
+        initial_threshes: THR,
+        initial_masks: MSK,
+        initial_timers: TIM,
+        decimation: DEC,
+    ) -> Self {
         Self {
             initial_threshes,
             initial_masks,
             initial_timers,
+            decimation,
+            _extended_inputs: PhantomData,
+            _angle_integration: PhantomData,
+            _previous_axis_sign: PhantomData,
             instructions: Vec::new(),
             program_length: FIXED_DATA_SECTION_SIZE
-                + TH::VARIABLE_DATA_SIZE
-                + MA::VARIABLE_DATA_SIZE,
+                + THR::VARIABLE_DATA_SIZE
+                + MSK::VARIABLE_DATA_SIZE
+                + TIM::VARIABLE_DATA_SIZE
+                + DEC::VARIABLE_DATA_SIZE
+                + XIN::VARIABLE_DATA_SIZE
+                + INT::VARIABLE_DATA_SIZE
+                + PAS::VARIABLE_DATA_SIZE,
         }
     }
 
     /// Use this to get conditions that are available to this FSM.\
-    /// Note that some conditions described in AN5907 will not be available as
-    /// they require resources not present in this FSM.
-    pub fn conditions(&self) -> FsmConditions<TH, MA, TI> {
+    /// Note that some conditions described in AN5907 may not be available if
+    /// they require resources not present in this FSM instance.
+    pub fn conditions(&self) -> FsmConditions<THR, MSK, TIM, PAS> {
         FsmConditions::new()
     }
 
@@ -96,7 +138,16 @@ impl<TH: ThreshResource, MA: MaskResource, TI: TimerResource> Fsm<TH, MA, TI> {
 
 // Impl that will apply to all FSMs that have at least one thresh and one mask
 // as resources.
-impl<TH: HasOneThresh, MA: HasOneMask, TI: TimerResource> Fsm<TH, MA, TI> {
+impl<
+    THR: HasOneThresh,
+    MSK: HasOneMask,
+    TIM: AnyTimers,
+    DEC: AnyDecimation,
+    XIN: AnyInputs,
+    INT: AnyAngleIntegration,
+    PAS: AnyPreviousAxisSign,
+> Fsm<THR, MSK, TIM, DEC, XIN, INT, PAS>
+{
     // Example of how instructions will be done
     /// Set a new value for Thresh1 in the FSM.
     pub fn set_thresh_1(&mut self, thresh: f32) -> Result<FsmAddress, FsmOutOfProgramMemoryError> {
@@ -108,12 +159,18 @@ impl<TH: HasOneThresh, MA: HasOneMask, TI: TimerResource> Fsm<TH, MA, TI> {
 }
 
 // Impl that will apply to all FSMs that have at least two threshes as a resource.
-impl<TH: HasTwoThreshes, MA: MaskResource, TI: TimerResource> Fsm<TH, MA, TI> {
+impl<
+    THR: HasTwoThreshes,
+    MSK: HasOneMask,
+    TIM: AnyTimers,
+    DEC: AnyDecimation,
+    XIN: AnyInputs,
+    INT: AnyAngleIntegration,
+    PAS: AnyPreviousAxisSign,
+> Fsm<THR, MSK, TIM, DEC, XIN, INT, PAS>
+{
     /// Set a new value for Thresh2 in the FSM.
     pub fn set_thresh_2(&mut self, thresh: f32) -> Result<FsmAddress, FsmOutOfProgramMemoryError> {
         self.push_instruction(FsmInstruction::SetThresh2(thresh))
     }
 }
-
-// Impl that will apply to all FSMs that have at least three threshes as a resource.
-impl<TH: HasThreeThreshes, MA: MaskResource, TI: TimerResource> Fsm<TH, MA, TI> {}

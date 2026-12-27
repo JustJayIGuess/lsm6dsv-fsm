@@ -6,5 +6,5 @@
 
 pub mod conditions;
 pub mod fsm;
-pub mod fsm_resources;
+pub mod resources;
 pub mod instructions;

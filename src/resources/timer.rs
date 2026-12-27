@@ -2,19 +2,19 @@
 //! Note that the short and long timers are implemented together as the size of the variable
 //! data section depends on both resources in a non-trivial way.
 
-use crate::fsm_resources::FsmResource;
+use crate::resources::FsmResource;
 
 /// A trait implemented by types representing timer resources.
-pub trait TimerResource: FsmResource {}
+pub trait AnyTimers: FsmResource {}
 /// A trait implemented by types representing timer resources where
 /// there is at least one short timer value.
-pub trait HasOneShortTimer: TimerResource {}
+pub trait HasOneShortTimer: AnyTimers {}
 /// A trait implemented by types representing timer resources where
 /// there is at least two short timer values.
 pub trait HasTwoShortTimers: HasOneShortTimer {}
 /// A trait implemented by types representing timer resources where
 /// there is at least one long timer value.
-pub trait HasOneLongTimer: TimerResource {}
+pub trait HasOneLongTimer: AnyTimers {}
 /// A trait implemented by types representing timer resources where
 /// there is at least two long timer values.
 pub trait HasTwoLongTimers: HasOneLongTimer {}
@@ -24,14 +24,14 @@ pub struct NoTimers;
 impl FsmResource for NoTimers {
     const VARIABLE_DATA_SIZE: usize = 0;
 }
-impl TimerResource for NoTimers {}
+impl AnyTimers for NoTimers {}
 
 /// A type representing FSMs with no short timers and one long timer.
-pub struct NoShortTimersOneLongTimer(u16);
+pub struct NoShortTimersOneLongTimer(pub u16);
 impl FsmResource for NoShortTimersOneLongTimer {
     const VARIABLE_DATA_SIZE: usize = 4;
 }
-impl TimerResource for NoShortTimersOneLongTimer {}
+impl AnyTimers for NoShortTimersOneLongTimer {}
 impl HasOneLongTimer for NoShortTimersOneLongTimer {}
 
 /// A type representing FSMs with no short timers and two long timers.
@@ -39,16 +39,16 @@ pub struct NoShortTimersTwoLongTimers(pub u16, pub u16);
 impl FsmResource for NoShortTimersTwoLongTimers {
     const VARIABLE_DATA_SIZE: usize = 6;
 }
-impl TimerResource for NoShortTimersTwoLongTimers {}
+impl AnyTimers for NoShortTimersTwoLongTimers {}
 impl HasOneLongTimer for NoShortTimersTwoLongTimers {}
 impl HasTwoLongTimers for NoShortTimersTwoLongTimers {}
 
 /// A type representing FSMs with one short timer and no long timers.
-pub struct OneShortTimerNoLongTimer(u8);
+pub struct OneShortTimerNoLongTimer(pub u8);
 impl FsmResource for OneShortTimerNoLongTimer {
     const VARIABLE_DATA_SIZE: usize = 2;
 }
-impl TimerResource for OneShortTimerNoLongTimer {}
+impl AnyTimers for OneShortTimerNoLongTimer {}
 impl HasOneShortTimer for OneShortTimerNoLongTimer {}
 
 /// A type representing FSMs with one short timer and one long timer.
@@ -56,7 +56,7 @@ pub struct OneShortTimerOneLongTimer(pub u8, pub u16);
 impl FsmResource for OneShortTimerOneLongTimer {
     const VARIABLE_DATA_SIZE: usize = 5;
 }
-impl TimerResource for OneShortTimerOneLongTimer {}
+impl AnyTimers for OneShortTimerOneLongTimer {}
 impl HasOneShortTimer for OneShortTimerOneLongTimer {}
 impl HasOneLongTimer for OneShortTimerOneLongTimer {}
 
@@ -65,7 +65,7 @@ pub struct OneShortTimerTwoLongTimers(pub u8, pub u16, pub u16);
 impl FsmResource for OneShortTimerTwoLongTimers {
     const VARIABLE_DATA_SIZE: usize = 7;
 }
-impl TimerResource for OneShortTimerTwoLongTimers {}
+impl AnyTimers for OneShortTimerTwoLongTimers {}
 impl HasOneShortTimer for OneShortTimerTwoLongTimers {}
 impl HasOneLongTimer for OneShortTimerTwoLongTimers {}
 impl HasTwoLongTimers for OneShortTimerTwoLongTimers {}
@@ -75,7 +75,7 @@ pub struct TwoShortTimersNoLongTimer(pub u8, pub u8);
 impl FsmResource for TwoShortTimersNoLongTimer {
     const VARIABLE_DATA_SIZE: usize = 3;
 }
-impl TimerResource for TwoShortTimersNoLongTimer {}
+impl AnyTimers for TwoShortTimersNoLongTimer {}
 impl HasOneShortTimer for TwoShortTimersNoLongTimer {}
 impl HasTwoShortTimers for TwoShortTimersNoLongTimer {}
 
@@ -84,7 +84,7 @@ pub struct TwoShortTimersOneLongTimer(pub u8, pub u8, pub u16);
 impl FsmResource for TwoShortTimersOneLongTimer {
     const VARIABLE_DATA_SIZE: usize = 6;
 }
-impl TimerResource for TwoShortTimersOneLongTimer {}
+impl AnyTimers for TwoShortTimersOneLongTimer {}
 impl HasOneShortTimer for TwoShortTimersOneLongTimer {}
 impl HasTwoShortTimers for TwoShortTimersOneLongTimer {}
 impl HasOneLongTimer for TwoShortTimersOneLongTimer {}
@@ -94,7 +94,7 @@ pub struct TwoShortTimersTwoLongTimers(pub u8, pub u8, pub u16, pub u16);
 impl FsmResource for TwoShortTimersTwoLongTimers {
     const VARIABLE_DATA_SIZE: usize = 8;
 }
-impl TimerResource for TwoShortTimersTwoLongTimers {}
+impl AnyTimers for TwoShortTimersTwoLongTimers {}
 impl HasOneShortTimer for TwoShortTimersTwoLongTimers {}
 impl HasTwoShortTimers for TwoShortTimersTwoLongTimers {}
 impl HasOneLongTimer for TwoShortTimersTwoLongTimers {}

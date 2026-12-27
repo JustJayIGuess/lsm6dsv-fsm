@@ -3,7 +3,7 @@
 
 use modular_bitfield::bitfield;
 
-use crate::fsm_resources::FsmResource;
+use crate::resources::FsmResource;
 
 /// An axis mask. These control which axes are considered in instructions
 /// measuring the input data.\
@@ -63,10 +63,10 @@ impl From<Mask> for MaskBitfield {
 }
 
 /// A trait implemented by types representing a mask resource.
-pub trait MaskResource: FsmResource {}
+pub trait AnyMasks: FsmResource {}
 /// A trait implemented by types representing a mask resource with
 /// at least one mask.
-pub trait HasOneMask: MaskResource {}
+pub trait HasOneMask: AnyMasks {}
 /// A trait implemented by types representing a mask resource with
 /// at least two masks.
 pub trait HasTwoMasks: HasOneMask {}
@@ -79,14 +79,14 @@ pub struct NoMasks;
 impl FsmResource for NoMasks {
     const VARIABLE_DATA_SIZE: usize = 0;
 }
-impl MaskResource for NoMasks {}
+impl AnyMasks for NoMasks {}
 
 /// A type representing FSMs with one mask.
 pub struct OneMask(pub Mask);
 impl FsmResource for OneMask {
     const VARIABLE_DATA_SIZE: usize = 2;
 }
-impl MaskResource for OneMask {}
+impl AnyMasks for OneMask {}
 impl HasOneMask for OneMask {}
 
 /// A type representing FSMs with two masks.
@@ -94,7 +94,7 @@ pub struct TwoMasks(pub Mask, pub Mask);
 impl FsmResource for TwoMasks {
     const VARIABLE_DATA_SIZE: usize = 4;
 }
-impl MaskResource for TwoMasks {}
+impl AnyMasks for TwoMasks {}
 impl HasOneMask for TwoMasks {}
 impl HasTwoMasks for TwoMasks {}
 
@@ -103,7 +103,7 @@ pub struct ThreeMasks(pub Mask, pub Mask, pub Mask);
 impl FsmResource for ThreeMasks {
     const VARIABLE_DATA_SIZE: usize = 6;
 }
-impl MaskResource for ThreeMasks {}
+impl AnyMasks for ThreeMasks {}
 impl HasOneMask for ThreeMasks {}
 impl HasTwoMasks for ThreeMasks {}
 impl HasThreeMasks for ThreeMasks {}

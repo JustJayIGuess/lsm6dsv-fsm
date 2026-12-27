@@ -4,9 +4,10 @@ use paste::paste;
 
 use crate::{
     conditions::{Branch, Condition},
-    fsm_resources::{
-        HasOneLongTimer, HasOneMask, HasOneShortTimer, HasOneThresh, HasTwoLongTimers,
-        HasTwoShortTimers, HasTwoThreshes, MaskResource, ThreshResource, TimerResource,
+    resources::{
+        AnyMasks, AnyPreviousAxisSign, AnyThreshes, AnyTimers, HasOneLongTimer, HasOneMask,
+        HasOneShortTimer, HasOneThresh, HasPreviousAxisSign, HasTwoLongTimers, HasTwoShortTimers,
+        HasTwoThreshes,
     },
 };
 
@@ -15,64 +16,91 @@ pub trait FirstCondition {}
 /// Use this to get conditions that are available to this FSM.\
 /// Note that some conditions described in AN5907 will not be available as they
 /// require resources not present in this FSM.
-pub struct FsmConditions<TH: ThreshResource, MA: MaskResource, TI: TimerResource> {
-    _threshes: PhantomData<TH>,
-    _masks: PhantomData<MA>,
-    _timers: PhantomData<TI>,
+pub struct FsmConditions<THR: AnyThreshes, MSK: AnyMasks, TIM: AnyTimers, PAS: AnyPreviousAxisSign>
+{
+    _threshes: PhantomData<THR>,
+    _masks: PhantomData<MSK>,
+    _timers: PhantomData<TIM>,
+    _previous_axis_sign: PhantomData<PAS>,
 }
 
-impl<TH: ThreshResource, MA: MaskResource, TI: TimerResource> FsmConditions<TH, MA, TI> {
+impl<THR: AnyThreshes, MSK: AnyMasks, TIM: AnyTimers, PAS: AnyPreviousAxisSign>
+    FsmConditions<THR, MSK, TIM, PAS>
+{
     pub fn new() -> Self {
         Self {
             _threshes: PhantomData,
             _masks: PhantomData,
             _timers: PhantomData,
+            _previous_axis_sign: PhantomData,
         }
     }
 }
 
 pub struct OneFsmCondition<
     FIRST: FirstCondition,
-    TH: ThreshResource,
-    MA: MaskResource,
-    TI: TimerResource,
+    THR: AnyThreshes,
+    MSK: AnyMasks,
+    TIM: AnyTimers,
+    PAS: AnyPreviousAxisSign,
 > {
-    _threshes: PhantomData<TH>,
-    _masks: PhantomData<MA>,
-    _timers: PhantomData<TI>,
     _first: PhantomData<FIRST>,
+    _threshes: PhantomData<THR>,
+    _masks: PhantomData<MSK>,
+    _timers: PhantomData<TIM>,
+    _previous_axis_sign: PhantomData<PAS>,
     first_condition: Condition,
 }
 
 macro_rules! condition_and_compatibilities {
-    (Condition::$condition:ident<TH: $thresh:ident, MA: $mask:ident, TI: $timer:ident> {
+    (Condition::$condition:ident<
+        THR: $thresh:ident,
+        MSK: $mask:ident,
+        TIM: $timer:ident,
+        PAS: $pas:ident
+    > {
         $(Condition::$compats:ident),* $(,)?
     }) => {
         paste! {
             pub struct [<First $condition>];
             impl FirstCondition for [<First $condition>] {}
-            impl<TH: $thresh, MA: $mask, TI: $timer>
-                OneFsmCondition<[<First $condition>], TH, MA, TI>
+            impl<
+                THR: $thresh,
+                MSK: $mask,
+                TIM: $timer,
+                PAS: $pas
+            > OneFsmCondition<[<First $condition>], THR, MSK, TIM, PAS>
             {
                 pub(crate) fn new() -> Self {
                     Self {
+                        _first: PhantomData,
                         _threshes: PhantomData,
                         _masks: PhantomData,
                         _timers: PhantomData,
-                        _first: PhantomData,
+                        _previous_axis_sign: PhantomData,
                         first_condition: Condition::$condition,
                     }
                 }
             }
-            impl<TH: $thresh, MA: $mask, TI: $timer> FsmConditions<TH, MA, TI> {
+            impl<
+                THR: $thresh,
+                MSK: $mask,
+                TIM: $timer,
+                PAS: $pas
+            > FsmConditions<THR, MSK, TIM, PAS> {
                 #[doc = concat!("Make the first condition [`", stringify!($condition), "`](`crate::conditions::Condition::", stringify!($condition), "`).")]
-                pub fn [<$condition:snake _or>](self) -> OneFsmCondition<[<First $condition>], TH, MA, TI> {
-                    OneFsmCondition::<[<First $condition>], _, _, _>::new()
+                pub fn [<$condition:snake _or>](self) -> OneFsmCondition<[<First $condition>], THR, MSK, TIM, PAS> {
+                    OneFsmCondition::<[<First $condition>], _, _, _, _>::new()
                 }
             }
 
             $(
-                impl<TH: $thresh, MA: $mask, TI: $timer> OneFsmCondition<[<First $compats>], TH, MA, TI> {
+                impl<
+                    THR: $thresh,
+                    MSK: $mask,
+                    TIM: $timer,
+                    PAS: $pas
+                > OneFsmCondition<[<First $compats>], THR, MSK, TIM, PAS> {
                     #[doc = concat!("Make the second condition [`", stringify!($condition), "`](`crate::conditions::Condition::", stringify!($condition), "`).")]
                     pub fn [<$condition:snake>](self) -> Branch {
                         Branch {
@@ -87,7 +115,12 @@ macro_rules! condition_and_compatibilities {
 }
 
 condition_and_compatibilities!(
-    Condition::Never<TH: ThreshResource, MA: MaskResource, TI: TimerResource> {
+    Condition::Never<
+        THR: AnyThreshes,
+        MSK: AnyMasks,
+        TIM: AnyTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
         Condition::ShortTimer3Done,
@@ -105,7 +138,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::LongTimer1Done<TH: ThreshResource, MA: MaskResource, TI: HasOneLongTimer> {
+    Condition::LongTimer1Done<
+        THR: AnyThreshes,
+        MSK: AnyMasks,
+        TIM: HasOneLongTimer,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         // Condition::LongTimer2Done,
         // Condition::ShortTimer3Done,
@@ -123,7 +161,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::LongTimer2Done<TH: ThreshResource, MA: MaskResource, TI: HasTwoLongTimers> {
+    Condition::LongTimer2Done<
+        THR: AnyThreshes,
+        MSK: AnyMasks,
+        TIM: HasTwoLongTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         // Condition::LongTimer1Done,
         // Condition::ShortTimer3Done,
@@ -141,7 +184,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::ShortTimer3Done<TH: ThreshResource, MA: MaskResource, TI: HasOneShortTimer> {
+    Condition::ShortTimer3Done<
+        THR: AnyThreshes,
+        MSK: AnyMasks,
+        TIM: HasOneShortTimer,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         // Condition::LongTimer1Done,
         // Condition::LongTimer2Done,
@@ -159,7 +207,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::ShortTimer4Done<TH: ThreshResource, MA: MaskResource, TI: HasTwoShortTimers> {
+    Condition::ShortTimer4Done<
+        THR: AnyThreshes,
+        MSK: AnyMasks,
+        TIM: HasTwoShortTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         // Condition::LongTimer1Done,
         // Condition::LongTimer2Done,
@@ -177,7 +230,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::AnyGreaterThresh1Or3<TH: HasOneThresh, MA: HasOneMask, TI: TimerResource> {
+    Condition::AnyGreaterThresh1Or3<
+        THR: HasOneThresh,
+        MSK: HasOneMask,
+        TIM: AnyTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
@@ -195,7 +253,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::AnyGreaterThresh2<TH: HasTwoThreshes, MA: HasOneMask, TI: TimerResource> {
+    Condition::AnyGreaterThresh2<
+        THR: HasTwoThreshes,
+        MSK: HasOneMask,
+        TIM: AnyTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
@@ -213,7 +276,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::AnyLessThresh1Or3<TH: HasOneThresh, MA: HasOneMask, TI: TimerResource> {
+    Condition::AnyLessThresh1Or3<
+        THR: HasOneThresh,
+        MSK: HasOneMask,
+        TIM: AnyTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
@@ -231,7 +299,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::AnyLessThresh2<TH: HasTwoThreshes, MA: HasOneMask, TI: TimerResource> {
+    Condition::AnyLessThresh2<
+        THR: HasTwoThreshes,
+        MSK: HasOneMask,
+        TIM: AnyTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
@@ -249,7 +322,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::AllGreaterThresh1Or3<TH: HasOneThresh, MA: HasOneMask, TI: TimerResource> {
+    Condition::AllGreaterThresh1Or3<
+        THR: HasOneThresh,
+        MSK: HasOneMask,
+        TIM: AnyTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
@@ -267,7 +345,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::AllLessThresh1Or3<TH: HasOneThresh, MA: HasOneMask, TI: TimerResource> {
+    Condition::AllLessThresh1Or3<
+        THR: HasOneThresh,
+        MSK: HasOneMask,
+        TIM: AnyTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
@@ -285,7 +368,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::AnyGreaterNegThresh1Or3<TH: HasOneThresh, MA: HasOneMask, TI: TimerResource> {
+    Condition::AnyGreaterNegThresh1Or3<
+        THR: HasOneThresh,
+        MSK: HasOneMask,
+        TIM: AnyTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
@@ -303,7 +391,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::AnyLessNegThresh1Or3<TH: HasOneThresh, MA: HasOneMask, TI: TimerResource> {
+    Condition::AnyLessNegThresh1Or3<
+        THR: HasOneThresh,
+        MSK: HasOneMask,
+        TIM: AnyTimers,
+        PAS: AnyPreviousAxisSign
+    > {
         Condition::Never,
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
@@ -321,7 +414,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::PositiveZeroCrossing<TH: ThreshResource, MA: MaskResource, TI: TimerResource> {
+    Condition::PositiveZeroCrossing<
+        THR: AnyThreshes,
+        MSK: AnyMasks,
+        TIM: AnyTimers,
+        PAS: HasPreviousAxisSign
+    > {
         Condition::Never,
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
@@ -339,7 +437,12 @@ condition_and_compatibilities!(
     }
 );
 condition_and_compatibilities!(
-    Condition::NegativeZeroCrossing<TH: ThreshResource, MA: MaskResource, TI: TimerResource> {
+    Condition::NegativeZeroCrossing<
+        THR: AnyThreshes,
+        MSK: AnyMasks,
+        TIM: AnyTimers,
+        PAS: HasPreviousAxisSign
+    > {
         Condition::Never,
         Condition::LongTimer1Done,
         Condition::LongTimer2Done,
