@@ -18,6 +18,9 @@ pub trait HasOneLongTimer: AnyTimers {}
 /// A trait implemented by types representing timer resources where
 /// there is at least two long timer values.
 pub trait HasTwoLongTimers: HasOneLongTimer {}
+/// A trait implemented by types representing timer resources where
+/// there is at least one timer (short or long).
+pub trait HasTimer: AnyTimers {}
 
 /// A type representing FSMs without any timers.
 pub struct NoTimers;
@@ -33,6 +36,7 @@ impl FsmResource for NoShortTimersOneLongTimer {
 }
 impl AnyTimers for NoShortTimersOneLongTimer {}
 impl HasOneLongTimer for NoShortTimersOneLongTimer {}
+impl HasTimer for NoShortTimersOneLongTimer {}
 
 /// A type representing FSMs with no short timers and two long timers.
 pub struct NoShortTimersTwoLongTimers(pub u16, pub u16);
@@ -42,6 +46,7 @@ impl FsmResource for NoShortTimersTwoLongTimers {
 impl AnyTimers for NoShortTimersTwoLongTimers {}
 impl HasOneLongTimer for NoShortTimersTwoLongTimers {}
 impl HasTwoLongTimers for NoShortTimersTwoLongTimers {}
+impl HasTimer for NoShortTimersTwoLongTimers {}
 
 /// A type representing FSMs with one short timer and no long timers.
 pub struct OneShortTimerNoLongTimer(pub u8);
@@ -50,6 +55,7 @@ impl FsmResource for OneShortTimerNoLongTimer {
 }
 impl AnyTimers for OneShortTimerNoLongTimer {}
 impl HasOneShortTimer for OneShortTimerNoLongTimer {}
+impl HasTimer for OneShortTimerNoLongTimer {}
 
 /// A type representing FSMs with one short timer and one long timer.
 pub struct OneShortTimerOneLongTimer(pub u8, pub u16);
@@ -59,6 +65,7 @@ impl FsmResource for OneShortTimerOneLongTimer {
 impl AnyTimers for OneShortTimerOneLongTimer {}
 impl HasOneShortTimer for OneShortTimerOneLongTimer {}
 impl HasOneLongTimer for OneShortTimerOneLongTimer {}
+impl HasTimer for OneShortTimerOneLongTimer {}
 
 /// A type representing FSMs with one short timer and two long timers.
 pub struct OneShortTimerTwoLongTimers(pub u8, pub u16, pub u16);
@@ -69,6 +76,7 @@ impl AnyTimers for OneShortTimerTwoLongTimers {}
 impl HasOneShortTimer for OneShortTimerTwoLongTimers {}
 impl HasOneLongTimer for OneShortTimerTwoLongTimers {}
 impl HasTwoLongTimers for OneShortTimerTwoLongTimers {}
+impl HasTimer for OneShortTimerTwoLongTimers {}
 
 /// A type representing FSMs with two short timers and no long timers.
 pub struct TwoShortTimersNoLongTimer(pub u8, pub u8);
@@ -78,6 +86,7 @@ impl FsmResource for TwoShortTimersNoLongTimer {
 impl AnyTimers for TwoShortTimersNoLongTimer {}
 impl HasOneShortTimer for TwoShortTimersNoLongTimer {}
 impl HasTwoShortTimers for TwoShortTimersNoLongTimer {}
+impl HasTimer for TwoShortTimersNoLongTimer {}
 
 /// A type representing FSMs with two short timers and one long timer.
 pub struct TwoShortTimersOneLongTimer(pub u8, pub u8, pub u16);
@@ -88,6 +97,7 @@ impl AnyTimers for TwoShortTimersOneLongTimer {}
 impl HasOneShortTimer for TwoShortTimersOneLongTimer {}
 impl HasTwoShortTimers for TwoShortTimersOneLongTimer {}
 impl HasOneLongTimer for TwoShortTimersOneLongTimer {}
+impl HasTimer for TwoShortTimersOneLongTimer {}
 
 /// A type representing FSMs with two short timers and two long timers.
 pub struct TwoShortTimersTwoLongTimers(pub u8, pub u8, pub u16, pub u16);
@@ -99,6 +109,7 @@ impl HasOneShortTimer for TwoShortTimersTwoLongTimers {}
 impl HasTwoShortTimers for TwoShortTimersTwoLongTimers {}
 impl HasOneLongTimer for TwoShortTimersTwoLongTimers {}
 impl HasTwoLongTimers for TwoShortTimersTwoLongTimers {}
+impl HasTimer for TwoShortTimersTwoLongTimers {}
 
 // From 0|1
 impl From<NoShortTimersOneLongTimer> for NoTimers {

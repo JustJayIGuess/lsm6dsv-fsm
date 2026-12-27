@@ -1,4 +1,4 @@
-use lsm6dsv_fsm::{fsm::*, resources::*};
+use lsm6dsv_fsm::{fsm::*, instructions::FsmAddress, resources::*};
 
 fn main() -> Result<(), FsmOutOfProgramMemoryError> {
     let mut fsm: Fsm<_, _, _, _, NormalInputs, NoAngleIntegration, StorePreviousAxisSign> =
@@ -14,7 +14,13 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
         );
 
     let _cond = fsm.conditions().positive_zero_crossing_or().never();
-    let _addr_set_thr = fsm.set_thresh_1(0.75)?;
+    let addr_set_thr = fsm.restart()?;
+    fsm.stop_and_signal()?;
+    fsm.jump(
+        fsm.conditions().all_greater_thresh1_or3_or().never(),
+        FsmAddress(0x10),
+        addr_set_thr,
+    )?;
 
     Ok(())
 }

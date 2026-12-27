@@ -15,19 +15,19 @@ use crate::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FsmAddress(pub u8);
 
-/// Identifiers for the three masks that can be stored in the variable data
-/// section.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MaskID {
-    /// The first mask.
-    MaskA,
-    /// The second mask. [MaskA](`MaskID::MaskA`) must also be present
-    /// for this to be present.
-    MaskB,
-    /// The third mask. [MaskA](`MaskID::MaskA`) and [MaskB](`MaskID::MaskB`)
-    /// must each also be present for this to be present.
-    MaskC,
-}
+// /// Identifiers for the three masks that can be stored in the variable data
+// /// section.
+// #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+// pub enum MaskID {
+//     /// The first mask.
+//     MaskA,
+//     /// The second mask. [MaskA](`MaskID::MaskA`) must also be present
+//     /// for this to be present.
+//     MaskB,
+//     /// The third mask. [MaskA](`MaskID::MaskA`) and [MaskB](`MaskID::MaskB`)
+//     /// must each also be present for this to be present.
+//     MaskC,
+// }
 
 /// Whether the FSM will use Thresh1 or Thresh2 when checking conditions
 /// such as `GNTH1` ([`Condition::AnyGreaterThresh1Or3`]).
@@ -54,7 +54,7 @@ pub enum ComparisonMode {
 /// a `next` condition becomes valid in a [`FsmInstruction::ResetOrNext`]
 /// instruction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum TAMResetMode {
+pub enum TamResetMode {
     /// Preserve the TAM when a `next` condition becomes valid.
     #[default]
     PreserveOnNext,
@@ -138,14 +138,14 @@ pub enum FsmInstruction {
     /// depending on the [`InterruptMode`].\
     /// Called `CONT` in AN5907.\
     /// This instruction takes up one byte.
-    Continue,
+    Restart,
     /// Redirects execution to the reset pointer and writes the TAM to
     /// the OUTS register of this FSM, possibly generating an interrupt
     /// depending on the [`InterruptMode`]. This instruction also resets
     /// the TAM to its default value.\
     /// Called `CONTREL` in AN5907.\
     /// This instruction takes up one byte.
-    ContinueAndResetTAM,
+    RestartAndResetTam,
     /// Sets the reset pointer to the next instruction.\
     /// Called `SRP` in AN5907.\
     /// This instruction takes up one byte.
@@ -158,7 +158,7 @@ pub enum FsmInstruction {
     /// refers to the CONFIG_A byte.\
     /// Called `SETP` in AN5907.\
     /// This instruction takes up three bytes.
-    SetFsmParameter {
+    SetParameter {
         /// The address of the parameter, relative to the CONFIG_A byte
         /// of the FSM.
         addr: FsmAddress,
@@ -173,11 +173,18 @@ pub enum FsmInstruction {
         /// The value to write to the register.
         value: u8,
     },
-    /// Select which mask will be used.\
-    /// Corresponds to instructions `SELMA`, `SELMB` and `SELMC` in
-    /// AN5907.\
+    /// Select Mask A to be used.\
+    /// Corresponds to instructions `SELMA` in AN5907.\
     /// This instruction takes up one byte.
-    SelectMask(MaskID),
+    SelectMaskA,
+    /// Select Mask B to be used.\
+    /// Corresponds to instructions `SELMB` in AN5907.\
+    /// This instruction takes up one byte.
+    SelectMaskB,
+    /// Select Mask C to be used.\
+    /// Corresponds to instructions `SELMC` in AN5907.\
+    /// This instruction takes up one byte.
+    SelectMaskC,
     /// Output the current TAM to this FSM's OUTS register and generate
     /// an interrupt depending on the current [`InterruptMode`].\
     /// Called `OUTC` in AN5907.\
@@ -200,7 +207,7 @@ pub enum FsmInstruction {
     /// Reset the Temporary Axis Mask (TAM) to the selected mask.\
     /// Called `REL` in AN5907.\
     /// This instruction takes up one byte.
-    ResetTAM,
+    ResetTam,
     /// Set the threshold comparison mode:
     /// + If set to [`ComparisonMode::Unsigned`], the absolute values of
     /// the value and threshold are compared.
@@ -210,13 +217,13 @@ pub enum FsmInstruction {
     /// This instruction takes up one byte.
     SetComparisonMode(ComparisonMode),
     /// Set the Temporary Axis Mask (TAM) reset mode:
-    /// + If set to [`TAMResetMode::PreserveOnNext`], the TAM remains
+    /// + If set to [`TamResetMode::PreserveOnNext`], the TAM remains
     /// unchanged when a `next` condition is taken.
-    /// + If set to [`TAMResetMode::ResetOnNext`], the TAM is reset
+    /// + If set to [`TamResetMode::ResetOnNext`], the TAM is reset
     /// to the selected mask when a `next` condition is taken.\
     /// Corresponds to `SRTAM0` and `SRTAM1` in AN5907.\
     /// This instruction takes up one byte.
-    SetTAMResetMode(TAMResetMode),
+    SetTamResetMode(TamResetMode),
     /// Set the FSM input source.\
     /// Referred to as `SINMUX` in AN5907.\
     /// This instruction takes up two bytes.
@@ -278,16 +285,18 @@ pub enum FsmInstruction {
     /// Referred to as `CANGLE` in AN5907.\
     /// This instruction takes up one byte.
     ClearIntegratedGyroscope,
-    /// Set a new `value` to the mask specified by `id`, and reset the TAM to
-    /// this value.\
-    /// Corresponds to `SMA`, `SMB` and `SMC` in AN5907.\
+    /// Set a new value to Mask A, and reset the TAM to this value.\
+    /// Corresponds to `SMA` in AN5907.\
     /// This instruction takes up two bytes.
-    SetMask {
-        /// Which mask to update.
-        id: MaskID,
-        /// The new value to set the mask to.
-        value: Mask,
-    },
+    SetMaskA(Mask),
+    /// Set a new value to Mask B, and reset the TAM to this value.\
+    /// Corresponds to `SMB` in AN5907.\
+    /// This instruction takes up two bytes.
+    SetMaskB(Mask),
+    /// Set a new value to Mask C, and reset the TAM to this value.\
+    /// Corresponds to `SMC` in AN5907.\
+    /// This instruction takes up two bytes.
+    SetMaskC(Mask),
     /// Set the TimeCounter reset mode:
     /// + If set to [`TimeCounterMode::PreserveOnNext`], the TimeCounter
     /// remains unchanged when a `next` condition is taken.
@@ -326,11 +335,11 @@ impl FsmInstruction {
         let _: Result<(), u8> = (|| {
             match self {
                 FsmInstruction::StopAndSignal => res.push(0x00)?,
-                FsmInstruction::Continue => res.push(0x11)?,
-                FsmInstruction::ContinueAndResetTAM => res.push(0x22)?,
+                FsmInstruction::Restart => res.push(0x11)?,
+                FsmInstruction::RestartAndResetTam => res.push(0x22)?,
                 FsmInstruction::SetResetPointerToNext => res.push(0x33)?,
                 FsmInstruction::ClearResetPointer => res.push(0x44)?,
-                FsmInstruction::SetFsmParameter {
+                FsmInstruction::SetParameter {
                     addr: FsmAddress(addr),
                     value,
                 } => {
@@ -343,11 +352,9 @@ impl FsmInstruction {
                     res.push(*addr)?;
                     res.push(*value)?;
                 }
-                FsmInstruction::SelectMask(mask_id) => res.push(match mask_id {
-                    MaskID::MaskA => 0x66,
-                    MaskID::MaskB => 0x77,
-                    MaskID::MaskC => 0x88,
-                })?,
+                FsmInstruction::SelectMaskA => res.push(0x66)?,
+                FsmInstruction::SelectMaskB => res.push(0x77)?,
+                FsmInstruction::SelectMaskC => res.push(0x88)?,
                 FsmInstruction::OutputAndSignal => res.push(0x99)?,
                 FsmInstruction::SetThresh1(value) => {
                     res.push(0xaa)?;
@@ -363,11 +370,11 @@ impl FsmInstruction {
                 }
                 FsmInstruction::SelectThresh1Or3(Thresh1Or3ID::One) => res.push(0xcc)?,
                 FsmInstruction::SelectThresh1Or3(Thresh1Or3ID::Three) => res.push(0xdd)?,
-                FsmInstruction::ResetTAM => res.push(0xff)?,
+                FsmInstruction::ResetTam => res.push(0xff)?,
                 FsmInstruction::SetComparisonMode(ComparisonMode::Unsigned) => res.push(0x12)?,
                 FsmInstruction::SetComparisonMode(ComparisonMode::Signed) => res.push(0x13)?,
-                FsmInstruction::SetTAMResetMode(TAMResetMode::PreserveOnNext) => res.push(0x14)?,
-                FsmInstruction::SetTAMResetMode(TAMResetMode::ResetOnNext) => res.push(0x21)?,
+                FsmInstruction::SetTamResetMode(TamResetMode::PreserveOnNext) => res.push(0x14)?,
+                FsmInstruction::SetTamResetMode(TamResetMode::ResetOnNext) => res.push(0x21)?,
                 FsmInstruction::SetFsmSource(fsm_source) => {
                     res.push(0x23)?;
                     res.push(FsmSource::into_bytes(*fsm_source).unwrap())?;
@@ -400,24 +407,15 @@ impl FsmInstruction {
                     res.push(*addr_b)?;
                 }
                 FsmInstruction::ClearIntegratedGyroscope => res.push(0x42)?,
-                FsmInstruction::SetMask {
-                    id: MaskID::MaskA,
-                    value: mask,
-                } => {
+                FsmInstruction::SetMaskA(mask) => {
                     res.push(0x43)?;
                     res.push(MaskBitfield::from(*mask).into_bytes()[0])?;
                 }
-                FsmInstruction::SetMask {
-                    id: MaskID::MaskB,
-                    value: mask,
-                } => {
+                FsmInstruction::SetMaskB(mask) => {
                     res.push(0xdf)?;
                     res.push(MaskBitfield::from(*mask).into_bytes()[0])?;
                 }
-                FsmInstruction::SetMask {
-                    id: MaskID::MaskC,
-                    value: mask,
-                } => {
+                FsmInstruction::SetMaskC(mask) => {
                     res.push(0xfe)?;
                     res.push(MaskBitfield::from(*mask).into_bytes()[0])?;
                 }

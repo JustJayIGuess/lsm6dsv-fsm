@@ -3,6 +3,7 @@
 //! Note: eventually this will have functionality to emulate the FSM for testing.
 
 mod available_conditions;
+mod available_instructions;
 
 use core::marker::PhantomData;
 
@@ -11,7 +12,7 @@ use crate::{
     instructions::{FsmAddress, FsmInstruction},
     resources::{
         AnyAngleIntegration, AnyDecimation, AnyInputs, AnyMasks, AnyPreviousAxisSign, AnyThreshes,
-        AnyTimers, HasOneMask, HasOneThresh, HasTwoThreshes,
+        AnyTimers,
     },
 };
 
@@ -129,48 +130,5 @@ impl<
             .push(instruction)
             .and(Ok(addr))
             .or(Err(FsmOutOfProgramMemoryError))
-    }
-}
-
-/* --------------------------- Not yet implemented -------------------------- */
-// The following are examples of how I'll impl functionality for FSMs with different
-// resources present.
-
-// Impl that will apply to all FSMs that have at least one thresh and one mask
-// as resources.
-impl<
-    THR: HasOneThresh,
-    MSK: HasOneMask,
-    TIM: AnyTimers,
-    DEC: AnyDecimation,
-    XIN: AnyInputs,
-    INT: AnyAngleIntegration,
-    PAS: AnyPreviousAxisSign,
-> Fsm<THR, MSK, TIM, DEC, XIN, INT, PAS>
-{
-    // Example of how instructions will be done
-    /// Set a new value for Thresh1 in the FSM.
-    pub fn set_thresh_1(&mut self, thresh: f32) -> Result<FsmAddress, FsmOutOfProgramMemoryError> {
-        self.push_instruction(FsmInstruction::SetThresh1(thresh))
-    }
-    // ^ instruction should be done like this so that only valid instructions
-    // (instructions where the require resources are present in the FSM) can be
-    // added to the program.
-}
-
-// Impl that will apply to all FSMs that have at least two threshes as a resource.
-impl<
-    THR: HasTwoThreshes,
-    MSK: HasOneMask,
-    TIM: AnyTimers,
-    DEC: AnyDecimation,
-    XIN: AnyInputs,
-    INT: AnyAngleIntegration,
-    PAS: AnyPreviousAxisSign,
-> Fsm<THR, MSK, TIM, DEC, XIN, INT, PAS>
-{
-    /// Set a new value for Thresh2 in the FSM.
-    pub fn set_thresh_2(&mut self, thresh: f32) -> Result<FsmAddress, FsmOutOfProgramMemoryError> {
-        self.push_instruction(FsmInstruction::SetThresh2(thresh))
     }
 }
