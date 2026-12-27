@@ -5,6 +5,7 @@
 mod mask;
 mod thresh;
 mod timer;
+mod fixed_data_section;
 
 pub(crate) use mask::MaskBitfield;
 pub use mask::{

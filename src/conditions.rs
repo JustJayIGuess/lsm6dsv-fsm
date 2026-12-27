@@ -15,19 +15,19 @@ pub(crate) enum Condition {
     /// Wait until (long) timer 1 done.\
     /// Requires resources: TimeCounter, Timer1.\
     /// Called `TI1` in AN5907
-    Timer1Done = 0x1,
+    LongTimer1Done = 0x1,
     /// Wait until (long) timer 2 done.\
     /// Requires resources: TimeCounter, Timer1, Timer2.\
     /// Called `TI2` in AN5907
-    Timer2Done = 0x2,
+    LongTimer2Done = 0x2,
     /// Wait until (short) timer 3 done.\
     /// Requires resources: TimeCounter, Timer3.\
     /// Called `TI3` in AN5907
-    Timer3Done = 0x3,
+    ShortTimer3Done = 0x3,
     /// Wait until (short) timer 4 done.\
     /// Requires resources: TimeCounter, Timer3, Timer4.\
     /// Called `TI4` in AN5907
-    Timer4Done = 0x4,
+    ShortTimer4Done = 0x4,
     /// Wait until any axis (as per the selected mask) becomes greater than or equal to Thresh1
     /// (or Thresh3 if it is selected over Thresh1).\
     /// Requires resources: Thresh1, MaskA.\

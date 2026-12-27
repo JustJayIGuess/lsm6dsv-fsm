@@ -2,9 +2,10 @@
 //!
 //! Note: eventually this will have functionality to emulate the FSM for testing.
 
-mod condition_getters;
+mod available_conditions;
 
 use crate::{
+    fsm::available_conditions::FsmConditions,
     fsm_resources::{
         HasOneMask, HasOneThresh, HasThreeThreshes, HasTwoThreshes, MaskResource, ThreshResource,
         TimerResource,
@@ -56,6 +57,13 @@ impl<TH: ThreshResource, MA: MaskResource, TI: TimerResource> Fsm<TH, MA, TI> {
                 + TH::VARIABLE_DATA_SIZE
                 + MA::VARIABLE_DATA_SIZE,
         }
+    }
+
+    /// Use this to get conditions that are available to this FSM.\
+    /// Note that some conditions described in AN5907 will not be available as
+    /// they require resources not present in this FSM.
+    pub fn conditions(&self) -> FsmConditions<TH, MA, TI> {
+        FsmConditions::new()
     }
 
     // This is not exposed as it is unchecked - it should not be possible for users to

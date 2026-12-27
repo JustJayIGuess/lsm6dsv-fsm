@@ -6,7 +6,7 @@ use heapless::Vec;
 use modular_bitfield::Specifier;
 
 use crate::{
-    conditions::BranchBitfield,
+    conditions::{Branch, BranchBitfield},
     fsm_resources::{Mask, MaskBitfield},
 };
 
@@ -262,7 +262,7 @@ pub enum FsmInstruction {
     /// This instruction takes up four bytes.
     Jump {
         /// The two conditions for the jump.
-        condition: BranchBitfield,
+        condition: Branch,
         /// The address to jump to if condition A becomes valid. 0x00 refers to
         /// the CONFIG_A byte.
         jump_addr_a: FsmAddress,
@@ -314,7 +314,7 @@ pub enum FsmInstruction {
     /// so these opcodes are instead used for instruction.\
     /// Referred to as `RESET/NEXT` in AN5907.\
     /// This instruction takes up one byte.
-    ResetOrNext(BranchBitfield),
+    ResetOrNext(Branch),
 }
 
 impl FsmInstruction {
@@ -395,7 +395,7 @@ impl FsmInstruction {
                     jump_addr_b: FsmAddress(addr_b),
                 } => {
                     res.push(0x41)?;
-                    res.push(condition.into_bytes()[0])?;
+                    res.push(BranchBitfield::from(*condition).into_bytes()[0])?;
                     res.push(*addr_a)?;
                     res.push(*addr_b)?;
                 }
@@ -436,7 +436,9 @@ impl FsmInstruction {
                 FsmInstruction::SetInterruptMode(InterruptMode::NoInterruptFromSettingOUTS) => {
                     res.push(0xf5)?
                 }
-                FsmInstruction::ResetOrNext(branch) => res.push(branch.into_bytes()[0])?,
+                FsmInstruction::ResetOrNext(branch) => {
+                    res.push(BranchBitfield::from(*branch).into_bytes()[0])?
+                }
             };
             Ok(())
         })();
