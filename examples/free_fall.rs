@@ -36,11 +36,11 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
 
     let fsm_bytes = fsm.encode_as_bytes();
     for byte in &fsm_bytes[..6] {
-        println!("{:08b}", byte);
+        println!("{byte:08b}");
     }
     println!("--------");
     for byte in &fsm_bytes[6..] {
-        println!("{:02x}", byte);
+        println!("{byte:02x}");
     }
     println!();
 

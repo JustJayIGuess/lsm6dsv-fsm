@@ -37,7 +37,16 @@ macro_rules! instruction {
         > Fsm<THR, MSK, TIM, DEC, XIN, INT, PAS>
         {
             paste! {
-                #[doc = concat!("Add instruction [`", stringify!($inst), "`](crate::instructions::FsmInstruction::", stringify!($inst), ") to the FSM.")]
+                #[doc = concat!(
+                    "Add instruction [`",
+                    stringify!($inst),
+                    "`](crate::instructions::FsmInstruction::",
+                    stringify!($inst),
+                    ") to the FSM.\n",
+                    "# Errors\n",
+                    "Returns an [`FsmOutOfProgramMemoryError`] `Err` type if the FSM cannot fit the new instruction within",
+                    "the maximum 256 bytes of program memory per FSM."
+                )]
                 pub fn [<$inst:snake>](&mut self, $($($params : $param_types),+)? $($($items : $items_types),+)?) -> InstOut {
                     self.push_instruction(FsmInstruction::$inst $(($($params),*))? $({$($items),*})?)
                 }

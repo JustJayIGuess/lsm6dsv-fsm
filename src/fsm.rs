@@ -6,8 +6,6 @@ mod available_conditions;
 mod available_instructions;
 mod fixed_data_section;
 
-use core::fmt::Display;
-
 use crate::{
     fsm::{available_conditions::FsmConditions, fixed_data_section::FixedDataSection},
     instructions::{FsmAddress, FsmInstruction},
@@ -119,7 +117,7 @@ impl<
     //
     /// Push an instruction to the FSM. If successful, this returns the FSM
     /// address of the instruction. If the FSM cannot fit the new instruction,
-    /// an FsmOutOfProgramMemoryError is returned.
+    /// an [`FsmOutOfProgramMemoryError`] is returned.
     fn push_instruction(
         &mut self,
         instruction: FsmInstruction,
@@ -137,6 +135,9 @@ impl<
     }
 
     /// Encode this FSM program into bytes.
+    /// # Panics
+    /// Panics if the FSM entered an invalid state (program length greater than 256 bytes).\
+    /// This should not happen.
     pub fn encode_as_bytes(&self) -> Vec<u8, 256> {
         let mut program = Vec::new();
         program

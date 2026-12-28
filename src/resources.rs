@@ -29,5 +29,8 @@ pub trait FsmResource {
     const VARIABLE_DATA_SIZE: usize;
 
     /// Write this resource as bytes to a buffer to fill the variable data section.
+    /// # Errors
+    /// Returns [`VariableDataSectionError`] `Err` type if the variable data section for
+    /// this resource could not be written to `buf` for any reason.
     fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError>;
 }

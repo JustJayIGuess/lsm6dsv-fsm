@@ -10,7 +10,7 @@ use crate::{
     resources::{Mask, MaskBitfield},
 };
 
-/// An address relative to a particular FSM. 0x00 corresponds to the CONFIG_A
+/// An address relative to a particular FSM. 0x00 corresponds to the `CONFIG_A`
 /// byte.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FsmAddress(pub u8);
@@ -155,11 +155,11 @@ pub enum FsmInstruction {
     /// This instruction takes up one byte.
     ClearResetPointer,
     /// Edit the configuration of the current state machine. Address 0x00
-    /// refers to the CONFIG_A byte.\
+    /// refers to the `CONFIG_A` byte.\
     /// Called `SETP` in AN5907.\
     /// This instruction takes up three bytes.
     SetParameter {
-        /// The address of the parameter, relative to the CONFIG_A byte
+        /// The address of the parameter, relative to the `CONFIG_A` byte
         /// of the FSM.
         addr: FsmAddress,
         /// The value to write at `addr`.
@@ -210,18 +210,20 @@ pub enum FsmInstruction {
     ResetTam,
     /// Set the threshold comparison mode:
     /// + If set to [`ComparisonMode::Unsigned`], the absolute values of
-    /// the value and threshold are compared.
+    ///   the value and threshold are compared.
     /// + If set to [`ComparisonMode::Signed`], the signed values of the
-    /// value and threshold are compared.\
-    /// Corresponds to `SSIGN0` and `SSIGN1` in AN5907.\
+    ///   value and threshold are compared.\
+    ///   Corresponds to `SSIGN0` and `SSIGN1` in AN5907.
+    ///
     /// This instruction takes up one byte.
     SetComparisonMode(ComparisonMode),
     /// Set the Temporary Axis Mask (TAM) reset mode:
     /// + If set to [`TamResetMode::PreserveOnNext`], the TAM remains
-    /// unchanged when a `next` condition is taken.
+    ///   unchanged when a `next` condition is taken.
     /// + If set to [`TamResetMode::ResetOnNext`], the TAM is reset
-    /// to the selected mask when a `next` condition is taken.\
-    /// Corresponds to `SRTAM0` and `SRTAM1` in AN5907.\
+    ///   to the selected mask when a `next` condition is taken.\
+    ///   Corresponds to `SRTAM0` and `SRTAM1` in AN5907.
+    ///
     /// This instruction takes up one byte.
     SetTamResetMode(TamResetMode),
     /// Set the FSM input source.\
@@ -237,44 +239,44 @@ pub enum FsmInstruction {
     /// This instruction takes up two bytes.
     SetTimer4(u8),
     /// Increment the long counter value. Note that this value is stored
-    /// in FSM_LONG_COUNTER_L and FSM_LONG_COUNTER_H (0x48 and 0x49) in
+    /// in `FSM_LONG_COUNTER_L` and `FSM_LONG_COUNTER_H` (0x48 and 0x49) in
     /// the embedded functions registers, so it is shared between all FSMs.\
     /// Referred to as `INCR` in AN5907.\
     /// This instruction takes up one byte.
     IncrementLongCounter,
     /// Decrement the long counter value. Note that this value is stored
-    /// in FSM_LONG_COUNTER_L and FSM_LONG_COUNTER_H (0x48 and 0x49) in
+    /// in `FSM_LONG_COUNTER_L` and `FSM_LONG_COUNTER_H` (0x48 and 0x49) in
     /// the embedded functions registers, so it is shared between all FSMs.\
     /// Referred to as `DECR` in AN5907.\
     /// This instruction takes up one byte.
     DecrementLongCounter,
     /// Reset the long counter value. Note that this value is stored
-    /// in FSM_LONG_COUNTER_L and FSM_LONG_COUNTER_H (0x48 and 0x49) in
+    /// in `FSM_LONG_COUNTER_L` and `FSM_LONG_COUNTER_H` (0x48 and 0x49) in
     /// the embedded functions registers, so it is shared between all FSMs.\
     /// Referred to as `RSTLC` in AN5907.\
     /// This instruction takes up one byte.
     ResetLongCounter,
     /// Set the number of conditions to be executed per incoming sample:
     /// + If set to [`ConditionsPerSample::OneConditionPerSample`], only one
-    /// condition may be executed per incoming sample. The FSM then waits for
-    /// a new sample.
+    ///   condition may be executed per incoming sample. The FSM then waits for
+    ///   a new sample.
     /// + If set to [`ConditionsPerSample::ManyConditionsPerSample`],
-    /// conditions are continually executed on any single sample until this
-    /// value is set back to [`ConditionsPerSample::OneConditionPerSample`].
+    ///   conditions are continually executed on any single sample until this
+    ///   value is set back to [`ConditionsPerSample::OneConditionPerSample`].
     SetConditionsPerSample(ConditionsPerSample),
     /// Jumps the program pointer to either of two possible jump addresses once
     /// the condition is decided. Addresses are relative to the current FSM,
-    /// i.e., 0x00 refers to the CONFIG_A byte.\
+    /// i.e., 0x00 refers to the `CONFIG_A` byte.\
     /// Referred to as `JMP` in AN5907.\
     /// This instruction takes up four bytes.
     Jump {
         /// The two conditions for the jump.
         condition: Branch,
         /// The address to jump to if condition A becomes valid. 0x00 refers to
-        /// the CONFIG_A byte.
+        /// the `CONFIG_A` byte.
         jump_addr_a: FsmAddress,
         /// The address to jump to if condition B becomes valid. 0x00 refers to
-        /// the CONFIG_A byte.
+        /// the `CONFIG_A` byte.
         jump_addr_b: FsmAddress,
     },
     /// Clear the integrated gyroscope angles. By default, integrated gyroscope
@@ -297,24 +299,25 @@ pub enum FsmInstruction {
     /// Corresponds to `SMC` in AN5907.\
     /// This instruction takes up two bytes.
     SetMaskC(Mask),
-    /// Set the TimeCounter reset mode:
-    /// + If set to [`TimeCounterMode::PreserveOnNext`], the TimeCounter
-    /// remains unchanged when a `next` condition is taken.
-    /// + If set to [`TimeCounterMode::ResetOnNext`], the TimeCounter is reset
-    /// when a `next` condition is taken (default).\
-    /// Corresponds to `SCTC0` and `SCTC1` in AN5907.\
+    /// Set the Time Counter reset mode:
+    /// + If set to [`TimeCounterMode::PreserveOnNext`], the Time Counter
+    ///   remains unchanged when a `next` condition is taken.
+    /// + If set to [`TimeCounterMode::ResetOnNext`], the Time Counter is reset
+    ///   when a `next` condition is taken (default).\
+    ///   Corresponds to `SCTC0` and `SCTC1` in AN5907.
+    ///
     /// This instruction takes up one byte.
     SetTimeCounterMode(TimeCounterMode),
     /// Set which conditions should lead to the generation of an interrupt:
     /// + If set to [`InterruptMode::InterruptIfOUTSUpdated`], an interrupt
-    /// will be generated whenever the OUTS register for this FSM is written
-    /// to.
+    ///   will be generated whenever the OUTS register for this FSM is written
+    ///   to.
     /// + If set to [`InterruptMode::InterruptIfOUTSChanged`], an interrupt
-    /// will be generated whenever the OUTS register for this FSM is both
-    /// written to and the new value differs from the old value.
+    ///   will be generated whenever the OUTS register for this FSM is both
+    ///   written to and the new value differs from the old value.
     /// + If set to [`InterruptMode::NoInterruptFromSettingOUTS`], writing to
-    /// the OUTS register for this FSM will not generate an interrupt.
-    /// One byte
+    ///   the OUTS register for this FSM will not generate an interrupt.
+    ///   One byte
     SetInterruptMode(InterruptMode),
     /// Wait until a condition is decided before either jumping to the reset
     /// pointer or to the next instruction. The first condition of the branch
@@ -420,24 +423,24 @@ impl FsmInstruction {
                     res.push(MaskBitfield::from(*mask).into_bytes()[0])?;
                 }
                 FsmInstruction::SetTimeCounterMode(TimeCounterMode::ResetOnNext) => {
-                    res.push(0x5b)?
+                    res.push(0x5b)?;
                 }
                 FsmInstruction::SetTimeCounterMode(TimeCounterMode::PreserveOnNext) => {
-                    res.push(0x7c)?
+                    res.push(0x7c)?;
                 }
                 FsmInstruction::SetInterruptMode(InterruptMode::InterruptIfOUTSUpdated) => {
-                    res.push(0xc7)?
+                    res.push(0xc7)?;
                 }
                 FsmInstruction::SetInterruptMode(InterruptMode::InterruptIfOUTSChanged) => {
-                    res.push(0xef)?
+                    res.push(0xef)?;
                 }
                 FsmInstruction::SetInterruptMode(InterruptMode::NoInterruptFromSettingOUTS) => {
-                    res.push(0xf5)?
+                    res.push(0xf5)?;
                 }
                 FsmInstruction::ResetOrNext(branch) => {
-                    res.push(BranchBitfield::from(*branch).into_bytes()[0])?
+                    res.push(BranchBitfield::from(*branch).into_bytes()[0])?;
                 }
-            };
+            }
             Ok(())
         })();
         res

@@ -28,7 +28,7 @@ impl AnyAngleIntegration for NoAngleIntegration {
 /// Use angle integration. This allows you to select [`IntegratedGyroscope`](`crate::instructions::FsmSource::IntegratedGyroscope`)
 /// as the FSM input. Note that to use the [`ClearIntegratedGyroscope`](`crate::instructions::FsmInstruction::ClearIntegratedGyroscope`)
 /// command, the FSM must also have [`StorePreviousAxisSign`] enabled.\
-/// Pass the FSM_ODR cycle time in seconds to the inner float (delta t).
+/// Pass the `FSM_ODR` cycle time in seconds to the inner float (delta t).
 pub struct DoIntegrateAngles(pub f32);
 impl FsmResource for DoIntegrateAngles {
     const VARIABLE_DATA_SIZE: usize = 10;
