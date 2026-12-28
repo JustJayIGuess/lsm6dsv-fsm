@@ -1,9 +1,12 @@
-use crate::resources::FsmResource;
+use crate::resources::{FsmResource, VariableDataSectionError};
 
 /* ----------------------------- Extended Inputs ---------------------------- */
 /// A trait implemented on types that indicate the presence of the extended
 /// SINMUX resource.
-pub trait AnyInputs: FsmResource {}
+pub trait AnyInputs: FsmResource {
+    /// Whether the FSM has extended inputs
+    const EXTENDED_INPUTS: bool;
+}
 /// A trait implemented on types that confirm the presence of the extended
 /// SINMUX resource.
 pub trait HasExtendedInputs: AnyInputs {}
@@ -15,8 +18,14 @@ pub trait HasExtendedInputs: AnyInputs {}
 pub struct NormalInputs;
 impl FsmResource for NormalInputs {
     const VARIABLE_DATA_SIZE: usize = 0;
+
+    fn write_variable_data(&self, _buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        Ok(())
+    }
 }
-impl AnyInputs for NormalInputs {}
+impl AnyInputs for NormalInputs {
+    const EXTENDED_INPUTS: bool = false;
+}
 
 /// Use extended inputs to the FSM. This allows you to take the long counter
 /// as input to the FSM and use the
@@ -25,40 +34,23 @@ impl AnyInputs for NormalInputs {}
 pub struct ExtendedInputs;
 impl FsmResource for ExtendedInputs {
     const VARIABLE_DATA_SIZE: usize = 2;
+
+    fn write_variable_data(&self, _buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        Ok(())
+    }
 }
-impl AnyInputs for ExtendedInputs {}
+impl AnyInputs for ExtendedInputs {
+    const EXTENDED_INPUTS: bool = true;
+}
 impl HasExtendedInputs for ExtendedInputs {}
-
-/* ---------------------------- Angle Integration --------------------------- */
-/// A trait implemented on types that indicate whether the angle integration
-/// feature is enabled.
-pub trait AnyAngleIntegration: FsmResource {}
-/// A trait implemented on types that confirm that angles should be integrated.
-pub trait HasAngleIntegration: AnyAngleIntegration {}
-
-/// Don't use angle integration. Note that this prevents you from using the
-/// [`ClearIntegratedGyroscope`][`crate::instructions::FsmInstruction::ClearIntegratedGyroscope`]
-/// instruction or selecting integrated angles as FSM input.
-pub struct NoAngleIntegration;
-impl FsmResource for NoAngleIntegration {
-    const VARIABLE_DATA_SIZE: usize = 0;
-}
-impl AnyAngleIntegration for NoAngleIntegration {}
-
-/// Use angle integration. This allows you to select [`IntegratedGyroscope`](`crate::instructions::FsmSource::IntegratedGyroscope`)
-/// as the FSM input. Note that to use the [`ClearIntegratedGyroscope`](`crate::instructions::FsmInstruction::ClearIntegratedGyroscope`)
-/// command, the FSM must also have [`StorePreviousAxisSign`] enabled.
-pub struct DoIntegrateAngles;
-impl FsmResource for DoIntegrateAngles {
-    const VARIABLE_DATA_SIZE: usize = 10;
-}
-impl AnyAngleIntegration for DoIntegrateAngles {}
-impl HasAngleIntegration for DoIntegrateAngles {}
 
 /* --------------------------- Previous Axis Sign --------------------------- */
 /// A trait implemented on types that indicate whether the previous axis sign
 /// (and other extra information) is stored.
-pub trait AnyPreviousAxisSign: FsmResource {}
+pub trait AnyPreviousAxisSign: FsmResource {
+    /// Whether the previous axis sign (and other extra information) is stored.
+    const PREVIOUS_AXIS_SIGN: bool;
+}
 /// A type implemented on types that confirm that the previous axis sign and
 /// other extra information is stored.
 pub trait HasPreviousAxisSign: AnyPreviousAxisSign {}
@@ -67,8 +59,14 @@ pub trait HasPreviousAxisSign: AnyPreviousAxisSign {}
 pub struct NoPreviousAxisSign;
 impl FsmResource for NoPreviousAxisSign {
     const VARIABLE_DATA_SIZE: usize = 0;
+
+    fn write_variable_data(&self, _buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        Ok(())
+    }
 }
-impl AnyPreviousAxisSign for NoPreviousAxisSign {}
+impl AnyPreviousAxisSign for NoPreviousAxisSign {
+    const PREVIOUS_AXIS_SIGN: bool = false;
+}
 
 /// Store the previous axis sign and other extra information. This allows you to
 /// use:
@@ -80,6 +78,13 @@ impl AnyPreviousAxisSign for NoPreviousAxisSign {}
 pub struct StorePreviousAxisSign;
 impl FsmResource for StorePreviousAxisSign {
     const VARIABLE_DATA_SIZE: usize = 1;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        *buf.get_mut(0).ok_or(VariableDataSectionError)? = 0x00;
+        Ok(())
+    }
 }
-impl AnyPreviousAxisSign for StorePreviousAxisSign {}
+impl AnyPreviousAxisSign for StorePreviousAxisSign {
+    const PREVIOUS_AXIS_SIGN: bool = true;
+}
 impl HasPreviousAxisSign for StorePreviousAxisSign {}

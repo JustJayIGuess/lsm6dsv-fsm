@@ -91,12 +91,12 @@ pub struct Branch {
 #[bitfield]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct BranchBitfield {
-    /// The first condition
-    #[allow(unused)]
-    condition_a: Condition,
     /// The second condition
     #[allow(unused)]
     condition_b: Condition,
+    /// The first condition
+    #[allow(unused)]
+    condition_a: Condition,
 }
 
 impl From<Branch> for BranchBitfield {

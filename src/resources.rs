@@ -2,13 +2,14 @@
 //! then configured in the variable data section. Some instructions require certain
 //! resources to be configured.
 
+mod angle_integration;
 mod decimation;
 mod features;
-mod fixed_data_section;
 mod mask;
 mod thresh;
 mod timer;
 
+pub use angle_integration::*;
 pub use decimation::*;
 pub use features::*;
 pub(crate) use mask::MaskBitfield;
@@ -18,9 +19,15 @@ pub use mask::{
 pub use thresh::*;
 pub use timer::*;
 
+/// An error indicating that there was an error in building the variable data section.
+pub struct VariableDataSectionError;
+
 /// A resource for the FSM - these must be declared while the FSM is being
 /// written to the chip as they affect the size of the variable data section.
 pub trait FsmResource {
     /// The number of bytes allocated to this resource in the variable data section.
     const VARIABLE_DATA_SIZE: usize;
+
+    /// Write this resource as bytes to a buffer to fill the variable data section.
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError>;
 }

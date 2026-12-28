@@ -2,10 +2,15 @@
 //! Note that the short and long timers are implemented together as the size of the variable
 //! data section depends on both resources in a non-trivial way.
 
-use crate::resources::FsmResource;
+use crate::resources::{FsmResource, VariableDataSectionError};
 
 /// A trait implemented by types representing timer resources.
-pub trait AnyTimers: FsmResource {}
+pub trait AnyTimers: FsmResource {
+    /// The number of short timers (timers 3 and 4)
+    const NUM_SHORT: usize;
+    /// The number of long timers (timers 1 and 2)
+    const NUM_LONG: usize;
+}
 /// A trait implemented by types representing timer resources where
 /// there is at least one short timer value.
 pub trait HasOneShortTimer: AnyTimers {}
@@ -26,15 +31,35 @@ pub trait HasTimer: AnyTimers {}
 pub struct NoTimers;
 impl FsmResource for NoTimers {
     const VARIABLE_DATA_SIZE: usize = 0;
+
+    fn write_variable_data(&self, _buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        Ok(())
+    }
 }
-impl AnyTimers for NoTimers {}
+impl AnyTimers for NoTimers {
+    const NUM_SHORT: usize = 0;
+
+    const NUM_LONG: usize = 0;
+}
 
 /// A type representing FSMs with no short timers and one long timer.
 pub struct NoShortTimersOneLongTimer(pub u16);
 impl FsmResource for NoShortTimersOneLongTimer {
     const VARIABLE_DATA_SIZE: usize = 4;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        // [0..2] is TC
+        buf.get_mut(2..4)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&self.0.to_le_bytes());
+        Ok(())
+    }
 }
-impl AnyTimers for NoShortTimersOneLongTimer {}
+impl AnyTimers for NoShortTimersOneLongTimer {
+    const NUM_SHORT: usize = 0;
+
+    const NUM_LONG: usize = 1;
+}
 impl HasOneLongTimer for NoShortTimersOneLongTimer {}
 impl HasTimer for NoShortTimersOneLongTimer {}
 
@@ -42,8 +67,23 @@ impl HasTimer for NoShortTimersOneLongTimer {}
 pub struct NoShortTimersTwoLongTimers(pub u16, pub u16);
 impl FsmResource for NoShortTimersTwoLongTimers {
     const VARIABLE_DATA_SIZE: usize = 6;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        // [0..2] is TC
+        buf.get_mut(2..4)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&self.0.to_le_bytes());
+        buf.get_mut(4..6)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&self.1.to_le_bytes());
+        Ok(())
+    }
 }
-impl AnyTimers for NoShortTimersTwoLongTimers {}
+impl AnyTimers for NoShortTimersTwoLongTimers {
+    const NUM_SHORT: usize = 0;
+
+    const NUM_LONG: usize = 2;
+}
 impl HasOneLongTimer for NoShortTimersTwoLongTimers {}
 impl HasTwoLongTimers for NoShortTimersTwoLongTimers {}
 impl HasTimer for NoShortTimersTwoLongTimers {}
@@ -52,8 +92,18 @@ impl HasTimer for NoShortTimersTwoLongTimers {}
 pub struct OneShortTimerNoLongTimer(pub u8);
 impl FsmResource for OneShortTimerNoLongTimer {
     const VARIABLE_DATA_SIZE: usize = 2;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        // [0] is TC
+        *buf.get_mut(1).ok_or(VariableDataSectionError)? = self.0;
+        Ok(())
+    }
 }
-impl AnyTimers for OneShortTimerNoLongTimer {}
+impl AnyTimers for OneShortTimerNoLongTimer {
+    const NUM_SHORT: usize = 1;
+
+    const NUM_LONG: usize = 0;
+}
 impl HasOneShortTimer for OneShortTimerNoLongTimer {}
 impl HasTimer for OneShortTimerNoLongTimer {}
 
@@ -61,8 +111,21 @@ impl HasTimer for OneShortTimerNoLongTimer {}
 pub struct OneShortTimerOneLongTimer(pub u8, pub u16);
 impl FsmResource for OneShortTimerOneLongTimer {
     const VARIABLE_DATA_SIZE: usize = 5;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        // [0..2] is TC
+        buf.get_mut(2..4)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&self.1.to_le_bytes());
+        *buf.get_mut(4).ok_or(VariableDataSectionError)? = self.0;
+        Ok(())
+    }
 }
-impl AnyTimers for OneShortTimerOneLongTimer {}
+impl AnyTimers for OneShortTimerOneLongTimer {
+    const NUM_SHORT: usize = 1;
+
+    const NUM_LONG: usize = 1;
+}
 impl HasOneShortTimer for OneShortTimerOneLongTimer {}
 impl HasOneLongTimer for OneShortTimerOneLongTimer {}
 impl HasTimer for OneShortTimerOneLongTimer {}
@@ -71,8 +134,24 @@ impl HasTimer for OneShortTimerOneLongTimer {}
 pub struct OneShortTimerTwoLongTimers(pub u8, pub u16, pub u16);
 impl FsmResource for OneShortTimerTwoLongTimers {
     const VARIABLE_DATA_SIZE: usize = 7;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        // [0..2] is TC
+        buf.get_mut(2..4)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&self.1.to_le_bytes());
+        buf.get_mut(4..6)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&self.2.to_le_bytes());
+        *buf.get_mut(6).ok_or(VariableDataSectionError)? = self.0;
+        Ok(())
+    }
 }
-impl AnyTimers for OneShortTimerTwoLongTimers {}
+impl AnyTimers for OneShortTimerTwoLongTimers {
+    const NUM_SHORT: usize = 1;
+
+    const NUM_LONG: usize = 2;
+}
 impl HasOneShortTimer for OneShortTimerTwoLongTimers {}
 impl HasOneLongTimer for OneShortTimerTwoLongTimers {}
 impl HasTwoLongTimers for OneShortTimerTwoLongTimers {}
@@ -82,8 +161,19 @@ impl HasTimer for OneShortTimerTwoLongTimers {}
 pub struct TwoShortTimersNoLongTimer(pub u8, pub u8);
 impl FsmResource for TwoShortTimersNoLongTimer {
     const VARIABLE_DATA_SIZE: usize = 3;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        // [0] is TC
+        *buf.get_mut(1).ok_or(VariableDataSectionError)? = self.0;
+        *buf.get_mut(2).ok_or(VariableDataSectionError)? = self.1;
+        Ok(())
+    }
 }
-impl AnyTimers for TwoShortTimersNoLongTimer {}
+impl AnyTimers for TwoShortTimersNoLongTimer {
+    const NUM_SHORT: usize = 2;
+
+    const NUM_LONG: usize = 0;
+}
 impl HasOneShortTimer for TwoShortTimersNoLongTimer {}
 impl HasTwoShortTimers for TwoShortTimersNoLongTimer {}
 impl HasTimer for TwoShortTimersNoLongTimer {}
@@ -92,8 +182,22 @@ impl HasTimer for TwoShortTimersNoLongTimer {}
 pub struct TwoShortTimersOneLongTimer(pub u8, pub u8, pub u16);
 impl FsmResource for TwoShortTimersOneLongTimer {
     const VARIABLE_DATA_SIZE: usize = 6;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        // [0..2] is TC
+        buf.get_mut(2..4)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&self.2.to_le_bytes());
+        *buf.get_mut(4).ok_or(VariableDataSectionError)? = self.0;
+        *buf.get_mut(5).ok_or(VariableDataSectionError)? = self.1;
+        Ok(())
+    }
 }
-impl AnyTimers for TwoShortTimersOneLongTimer {}
+impl AnyTimers for TwoShortTimersOneLongTimer {
+    const NUM_SHORT: usize = 2;
+
+    const NUM_LONG: usize = 1;
+}
 impl HasOneShortTimer for TwoShortTimersOneLongTimer {}
 impl HasTwoShortTimers for TwoShortTimersOneLongTimer {}
 impl HasOneLongTimer for TwoShortTimersOneLongTimer {}
@@ -103,8 +207,25 @@ impl HasTimer for TwoShortTimersOneLongTimer {}
 pub struct TwoShortTimersTwoLongTimers(pub u8, pub u8, pub u16, pub u16);
 impl FsmResource for TwoShortTimersTwoLongTimers {
     const VARIABLE_DATA_SIZE: usize = 8;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        // [0..2] is TC
+        buf.get_mut(2..4)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&self.2.to_le_bytes());
+        buf.get_mut(4..6)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&self.3.to_le_bytes());
+        *buf.get_mut(6).ok_or(VariableDataSectionError)? = self.0;
+        *buf.get_mut(7).ok_or(VariableDataSectionError)? = self.1;
+        Ok(())
+    }
 }
-impl AnyTimers for TwoShortTimersTwoLongTimers {}
+impl AnyTimers for TwoShortTimersTwoLongTimers {
+    const NUM_SHORT: usize = 2;
+
+    const NUM_LONG: usize = 2;
+}
 impl HasOneShortTimer for TwoShortTimersTwoLongTimers {}
 impl HasTwoShortTimers for TwoShortTimersTwoLongTimers {}
 impl HasOneLongTimer for TwoShortTimersTwoLongTimers {}

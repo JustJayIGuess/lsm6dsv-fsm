@@ -9,40 +9,42 @@ use modular_bitfield::{
 #[bitfield]
 pub struct FixedDataSection {
     // Config A
-    pub num_threshes: B2,
-    pub num_masks: B2,
-    pub num_long_timers: B2,
     pub num_short_timers: B2,
+    pub num_long_timers: B2,
+    pub num_masks: B2,
+    pub num_threshes: B2,
+
     // Config B
-    pub do_decimation: bool,
-    pub do_extended_sinmux: bool,
-    pub do_integrate_angles: bool,
-    pub do_previous_axis_sign: bool,
-    #[skip]
-    _zero: B1,
     #[skip(setters)]
-    pub is_stopped: B1,
+    pub jump: B1,
     #[skip]
     _unused: B1,
     #[skip(setters)]
-    pub jump: B1,
+    pub is_stopped: B1,
+    #[skip]
+    _zero: B1,
+    pub do_previous_axis_sign: bool,
+    pub do_integrate_angles: bool,
+    pub do_extended_sinmux: bool,
+    pub do_decimation: bool,
+
     // Size
     pub program_size: B8,
-    // Settings
+
     #[skip(setters)]
-    pub mask_sel: B2,
-    #[skip(setters)]
-    pub is_signed: B1,
-    #[skip(setters)]
-    pub do_reset_tam_on_next: B1,
+    pub input_select: B3,
     #[skip(setters)]
     pub do_use_thresh_3: B1,
     #[skip(setters)]
-    pub input_select: B3,
-    // Reset pointer
+    pub do_reset_tam_on_next: B1,
+    #[skip(setters)]
+    pub is_signed: B1,
+    #[skip(setters)]
+    pub mask_sel: B2,
+
     #[skip(setters)]
     pub reset_pointer: B8,
-    // Program pointer:
+
     #[skip(setters)]
     pub program_pointer: B8,
 }

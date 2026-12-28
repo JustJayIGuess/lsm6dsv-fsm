@@ -1,7 +1,12 @@
-use crate::resources::FsmResource;
+use half::f16;
+
+use crate::resources::{FsmResource, VariableDataSectionError};
 
 /// A trait implemented by types representing threshold resources.
-pub trait AnyThreshes: FsmResource {}
+pub trait AnyThreshes: FsmResource {
+    /// The number of thresholds the FSM has.
+    const NUM: usize;
+}
 /// A trait implemented by types representing threshold resources where
 /// there is at least one threshold value.
 pub trait HasOneThresh: AnyThreshes {}
@@ -16,16 +21,31 @@ pub trait HasThreeThreshes: HasTwoThreshes {}
 pub struct NoThreshes;
 impl FsmResource for NoThreshes {
     const VARIABLE_DATA_SIZE: usize = 0;
+
+    fn write_variable_data(&self, _buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        Ok(())
+    }
 }
-impl AnyThreshes for NoThreshes {}
+impl AnyThreshes for NoThreshes {
+    const NUM: usize = 0;
+}
 
 /// A type representing FSMs with one threshold.
 /// Note that the f32 will be internally converted to an f16.
 pub struct OneThresh(pub f32);
 impl FsmResource for OneThresh {
     const VARIABLE_DATA_SIZE: usize = 2;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        buf.get_mut(..2)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&f16::from_f32(self.0).to_le_bytes());
+        Ok(())
+    }
 }
-impl AnyThreshes for OneThresh {}
+impl AnyThreshes for OneThresh {
+    const NUM: usize = 1;
+}
 impl HasOneThresh for OneThresh {}
 
 /// A type representing FSMs with two thresholds.
@@ -33,8 +53,20 @@ impl HasOneThresh for OneThresh {}
 pub struct TwoThreshes(pub f32, pub f32);
 impl FsmResource for TwoThreshes {
     const VARIABLE_DATA_SIZE: usize = 4;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        buf.get_mut(..2)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&f16::from_f32(self.0).to_le_bytes());
+        buf.get_mut(2..4)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&f16::from_f32(self.1).to_le_bytes());
+        Ok(())
+    }
 }
-impl AnyThreshes for TwoThreshes {}
+impl AnyThreshes for TwoThreshes {
+    const NUM: usize = 2;
+}
 impl HasOneThresh for TwoThreshes {}
 impl HasTwoThreshes for TwoThreshes {}
 
@@ -43,8 +75,23 @@ impl HasTwoThreshes for TwoThreshes {}
 pub struct ThreeThreshes(pub f32, pub f32, pub f32);
 impl FsmResource for ThreeThreshes {
     const VARIABLE_DATA_SIZE: usize = 6;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        buf.get_mut(..2)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&f16::from_f32(self.0).to_le_bytes());
+        buf.get_mut(2..4)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&f16::from_f32(self.1).to_le_bytes());
+        buf.get_mut(4..6)
+            .ok_or(VariableDataSectionError)?
+            .copy_from_slice(&f16::from_f32(self.2).to_le_bytes());
+        Ok(())
+    }
 }
-impl AnyThreshes for ThreeThreshes {}
+impl AnyThreshes for ThreeThreshes {
+    const NUM: usize = 3;
+}
 impl HasOneThresh for ThreeThreshes {}
 impl HasTwoThreshes for ThreeThreshes {}
 impl HasThreeThreshes for ThreeThreshes {}

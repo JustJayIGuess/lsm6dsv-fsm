@@ -3,7 +3,7 @@
 
 use modular_bitfield::bitfield;
 
-use crate::resources::FsmResource;
+use crate::resources::{FsmResource, VariableDataSectionError};
 
 /// An axis mask. These control which axes are considered in instructions
 /// measuring the input data.\
@@ -12,14 +12,14 @@ use crate::resources::FsmResource;
 #[bitfield]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MaskBitfield {
-    pub pos_x: bool,
-    pub neg_x: bool,
-    pub pos_y: bool,
-    pub neg_y: bool,
-    pub pos_z: bool,
-    pub neg_z: bool,
-    pub pos_v: bool,
     pub neg_v: bool,
+    pub pos_v: bool,
+    pub neg_z: bool,
+    pub pos_z: bool,
+    pub neg_y: bool,
+    pub pos_y: bool,
+    pub neg_x: bool,
+    pub pos_x: bool,
 }
 
 /// An axis mask. These control which axes are considered in instructions
@@ -63,7 +63,10 @@ impl From<Mask> for MaskBitfield {
 }
 
 /// A trait implemented by types representing a mask resource.
-pub trait AnyMasks: FsmResource {}
+pub trait AnyMasks: FsmResource {
+    /// The number of masks the FSM has
+    const NUM: usize;
+}
 /// A trait implemented by types representing a mask resource with
 /// at least one mask.
 pub trait HasOneMask: AnyMasks {}
@@ -78,23 +81,47 @@ pub trait HasThreeMasks: HasTwoMasks {}
 pub struct NoMasks;
 impl FsmResource for NoMasks {
     const VARIABLE_DATA_SIZE: usize = 0;
+
+    fn write_variable_data(&self, _buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        Ok(())
+    }
 }
-impl AnyMasks for NoMasks {}
+impl AnyMasks for NoMasks {
+    const NUM: usize = 0;
+}
 
 /// A type representing FSMs with one mask.
 pub struct OneMask(pub Mask);
 impl FsmResource for OneMask {
     const VARIABLE_DATA_SIZE: usize = 2;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        *buf.get_mut(0).ok_or(VariableDataSectionError)? =
+            MaskBitfield::from(self.0).into_bytes()[0];
+        Ok(())
+    }
 }
-impl AnyMasks for OneMask {}
+impl AnyMasks for OneMask {
+    const NUM: usize = 1;
+}
 impl HasOneMask for OneMask {}
 
 /// A type representing FSMs with two masks.
 pub struct TwoMasks(pub Mask, pub Mask);
 impl FsmResource for TwoMasks {
     const VARIABLE_DATA_SIZE: usize = 4;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        *buf.get_mut(0).ok_or(VariableDataSectionError)? =
+            MaskBitfield::from(self.0).into_bytes()[0];
+        *buf.get_mut(2).ok_or(VariableDataSectionError)? =
+            MaskBitfield::from(self.1).into_bytes()[0];
+        Ok(())
+    }
 }
-impl AnyMasks for TwoMasks {}
+impl AnyMasks for TwoMasks {
+    const NUM: usize = 2;
+}
 impl HasOneMask for TwoMasks {}
 impl HasTwoMasks for TwoMasks {}
 
@@ -102,8 +129,20 @@ impl HasTwoMasks for TwoMasks {}
 pub struct ThreeMasks(pub Mask, pub Mask, pub Mask);
 impl FsmResource for ThreeMasks {
     const VARIABLE_DATA_SIZE: usize = 6;
+
+    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
+        *buf.get_mut(0).ok_or(VariableDataSectionError)? =
+            MaskBitfield::from(self.0).into_bytes()[0];
+        *buf.get_mut(2).ok_or(VariableDataSectionError)? =
+            MaskBitfield::from(self.1).into_bytes()[0];
+        *buf.get_mut(4).ok_or(VariableDataSectionError)? =
+            MaskBitfield::from(self.2).into_bytes()[0];
+        Ok(())
+    }
 }
-impl AnyMasks for ThreeMasks {}
+impl AnyMasks for ThreeMasks {
+    const NUM: usize = 3;
+}
 impl HasOneMask for ThreeMasks {}
 impl HasTwoMasks for ThreeMasks {}
 impl HasThreeMasks for ThreeMasks {}
