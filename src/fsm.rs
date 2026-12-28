@@ -6,6 +6,8 @@ mod available_conditions;
 mod available_instructions;
 mod fixed_data_section;
 
+use core::fmt::Display;
+
 use crate::{
     fsm::{available_conditions::FsmConditions, fixed_data_section::FixedDataSection},
     instructions::{FsmAddress, FsmInstruction},

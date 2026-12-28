@@ -18,7 +18,7 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
 
     fsm.set_interrupt_mode(InterruptMode::NoInterruptFromSettingOUTS)?;
     fsm.set_register_value(0x10, 0x63)?;
-    fsm.set_register_value(0x11, 0x10)?;
+    fsm.set_register_value(0x11, 0x00)?;
     fsm.reset_or_next(fsm.conditions().never_or().any_greater_thresh1_or3())?;
     fsm.set_register_value(0x10, 0x06)?;
     fsm.set_register_value(0x11, 0x06)?;
