@@ -1,11 +1,10 @@
+//! An example implementing the 'free fall' example given in AN5907 section 11.3.
+
 use lsm6dsv_fsm::{
-    cluster::{self, Cluster, FsmRoute},
+    cluster::{Cluster, FsmRoute, Odr},
     fsm::{FsmOutOfProgramMemoryError, FsmProgrammer},
     instructions::ComparisonMode,
-    resources::{
-        Mask, NoAngleIntegration, NoDecimation, NoPreviousAxisSign, NormalInputs, OneMask,
-        OneShortTimerNoLongTimer, OneThresh,
-    },
+    resources::*,
 };
 
 fn main() -> Result<(), FsmOutOfProgramMemoryError> {
@@ -39,8 +38,8 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
 
     // Create the cluster of FSMs. Up to 8 FSMs can be added here.
     let cluster = Cluster {
-        data_rate: cluster::Odr::Hertz30,
-        fsm_3: Some(FsmRoute::Int1(&fsm.compile())),
+        data_rate: Odr::Hertz30,
+        fsm_1: Some(FsmRoute::Int1(&fsm.compile())),
         ..Default::default()
     };
 
