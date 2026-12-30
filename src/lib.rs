@@ -46,12 +46,21 @@
 //! fsm.reset_or_next(fsm.conditions().any_greater_thresh1_or3_or().never())?;
 //! //   The number of instruction bytes must be even, so we pad with a `STOP` instruction.
 //! fsm.stop_and_signal()?;
-//!
-//! // Encode the FSM as bytes.
-//! let fsm_bytes = fsm.encode_as_bytes();
-//!
-//! // ... upload the bytes! ...
-//!
+//! 
+//! // Create the cluster of FSMs. Up to 8 FSMs can be added here.
+//! let cluster = Cluster {
+//!     data_rate: cluster::Odr::Hertz30,
+//!     fsm_3: Some(FsmRoute::Int1(&fsm.compile())),
+//!     ..Default::default()
+//! };
+//! 
+//! // Write reg config to file. This can be read by
+//! // [`st-mems-reg-config-conv`](https://crates.io/crates/st-mems-reg-config-conv).
+//! std::fs::write(
+//!     "free_fall_reg_config.json",
+//!     cluster.export_to_json().unwrap(),
+//! )
+//! .unwrap();
 //! ```
 
 // #![no_std]

@@ -9,6 +9,7 @@ use lsm6dsv_fsm::{
 };
 
 fn main() -> Result<(), FsmOutOfProgramMemoryError> {
+    // Create an FSM with one threshold, one mask and one short timer.
     let mut fsm = FsmProgrammer::new(
         OneThresh(0.3),
         OneMask(Mask {
@@ -24,6 +25,7 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
         NoPreviousAxisSign,
     );
 
+    // A simple FSM checking for free fall. This is taken from AN5907.
     fsm.set_comparison_mode(ComparisonMode::Unsigned)?;
     fsm.set_reset_pointer_to_next()?;
     fsm.reset_or_next(
@@ -35,28 +37,20 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
     fsm.reset_or_next(fsm.conditions().any_greater_thresh1_or3_or().never())?;
     fsm.stop_and_signal()?;
 
+    // Create the cluster of FSMs. Up to 8 FSMs can be added here.
     let cluster = Cluster {
         data_rate: cluster::Odr::Hertz30,
         fsm_3: Some(FsmRoute::Int1(&fsm.compile())),
         ..Default::default()
     };
 
+    // Write reg config to file. This can be read by
+    // [`st-mems-reg-config-conv`](https://crates.io/crates/st-mems-reg-config-conv).
     std::fs::write(
         "free_fall_reg_config.json",
         cluster.export_to_json().unwrap(),
     )
     .unwrap();
-
-    let fsm_bytes = fsm.compile().bytes;
-
-    for byte in &fsm_bytes[..6] {
-        println!("{byte:08b}");
-    }
-    println!("--------");
-    for byte in &fsm_bytes[6..] {
-        print!("{byte:02x} ");
-    }
-    println!();
 
     Ok(())
 }
