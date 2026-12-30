@@ -3,6 +3,8 @@
 
 See application note [AN5907](https://www.st.com/resource/en/application_note/an5907-lsm6dsv-finite-state-machine-stmicroelectronics.pdf) for info on the FSM.
 
+Individual FSMs are constructed by creating a new `FsmProgrammer` with a given set of `resources`. The available resources are tracked as generics on the `FsmProgrammer` and determine which instructions are available. Instructions are successively called on the `FsmProgrammer` instance before it is added to a `Cluster`, which contains up to eight FSM programs and additionally stores global parameters and routing for the FSMs. A `Cluster` can then be exported to a `reg_config` json file similar to those produced by ST MEMS Studio.
+
 ```rust
 // Create an FSM with one threshold, one mask and one short timer.
 let mut fsm = FsmProgrammer::new(
