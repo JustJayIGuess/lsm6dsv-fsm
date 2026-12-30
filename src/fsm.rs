@@ -134,11 +134,21 @@ impl<
             .or(Err(FsmOutOfProgramMemoryError))
     }
 
-    /// Encode this FSM program into bytes.
+    /// Encode this FSM program into bytes. If the program length is odd an
+    /// extra [`FsmInstruction::StopAndSignal`] instruction will be added to
+    /// make it even.
     /// # Panics
-    /// Panics if the FSM entered an invalid state (program length greater than 256 bytes).\
-    /// This should not happen.
-    pub fn compile(&self) -> FsmProgram {
+    /// Panics if the FSM entered an invalid state (program length greater
+    /// than 256 bytes). This should not happen.
+    pub fn compile(&mut self) -> FsmProgram {
+        if !self.program_length.is_multiple_of(2) {
+            // This shouldn't panic as inside this block we begin with
+            // program_length <= 256 and program_length odd, so in fact we
+            // have the more strict constraint program_length < 256.
+            self.push_instruction(FsmInstruction::StopAndSignal)
+                .unwrap();
+        }
+
         let mut program = Vec::new();
         program
             .resize(self.program_length, 0)
