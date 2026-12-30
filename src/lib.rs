@@ -54,10 +54,11 @@
 //!
 //! ```
 
-#![no_std]
+// #![no_std]
 #![deny(missing_docs)]
 
 pub mod conditions;
 pub mod fsm;
 pub mod instructions;
 pub mod resources;
+pub mod cluster;

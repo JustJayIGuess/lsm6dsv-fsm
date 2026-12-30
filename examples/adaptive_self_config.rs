@@ -1,13 +1,16 @@
 //! An example implementing the 'toggle' example given in AN5907 section 11.1.
 
 use lsm6dsv_fsm::{
-    fsm::{Fsm, FsmOutOfProgramMemoryError}, instructions::InterruptMode, resources::{
-        Mask, NoAngleIntegration, NoDecimation, NormalInputs, OneMask, OneShortTimerNoLongTimer, OneThresh, StorePreviousAxisSign,
+    fsm::{FsmOutOfProgramMemoryError, FsmProgrammer},
+    instructions::InterruptMode,
+    resources::{
+        Mask, NoAngleIntegration, NoDecimation, NormalInputs, OneMask, OneShortTimerNoLongTimer,
+        OneThresh, StorePreviousAxisSign,
     },
 };
 
 fn main() -> Result<(), FsmOutOfProgramMemoryError> {
-    let mut fsm = Fsm::new(
+    let mut fsm = FsmProgrammer::new(
         OneThresh(1.1),
         OneMask(Mask {
             pos_v: true,
@@ -36,7 +39,7 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
     fsm.restart_and_reset_tam()?;
     fsm.stop_and_signal()?;
 
-    let fsm_bytes = fsm.encode_as_bytes();
+    let fsm_bytes = fsm.compile().bytes;
     for byte in &fsm_bytes[..6] {
         println!("{byte:08b}");
     }

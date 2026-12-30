@@ -1,7 +1,7 @@
 //! An example implementing the 'toggle' example given in AN5907 section 11.1.
 
 use lsm6dsv_fsm::{
-    fsm::{Fsm, FsmOutOfProgramMemoryError},
+    fsm::{FsmOutOfProgramMemoryError, FsmProgrammer},
     resources::{
         NoAngleIntegration, NoDecimation, NoMasks, NoPreviousAxisSign, NoThreshes, NormalInputs,
         OneShortTimerNoLongTimer,
@@ -9,7 +9,7 @@ use lsm6dsv_fsm::{
 };
 
 fn main() -> Result<(), FsmOutOfProgramMemoryError> {
-    let mut fsm = Fsm::new(
+    let mut fsm = FsmProgrammer::new(
         NoThreshes,
         NoMasks,
         OneShortTimerNoLongTimer(16),
@@ -22,7 +22,7 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
     fsm.reset_or_next(fsm.conditions().never_or().short_timer3_done())?;
     fsm.restart_and_reset_tam()?;
 
-    let fsm_bytes = fsm.encode_as_bytes();
+    let fsm_bytes = fsm.compile().bytes;
     for byte in &fsm_bytes[..6] {
         println!("{byte:08b}");
     }

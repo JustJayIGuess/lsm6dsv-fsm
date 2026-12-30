@@ -26,10 +26,10 @@ const FIXED_DATA_SECTION_SIZE: usize = 6;
 /// The type generics indicate which resources are available to this FSM.
 #[derive(Debug)]
 #[allow(unused)]
-pub struct Fsm<
-    TH: AnyThreshes,
-    MA: AnyMasks,
-    TI: AnyTimers,
+pub struct FsmProgrammer<
+    THR: AnyThreshes,
+    MSK: AnyMasks,
+    TIM: AnyTimers,
     DEC: AnyDecimation,
     XIN: AnyInputs,
     INT: AnyAngleIntegration,
@@ -37,13 +37,13 @@ pub struct Fsm<
 > {
     // The initial thresholds of this FSM. The values may change but
     // the number of thresholds cannot.
-    initial_threshes: TH,
+    initial_threshes: THR,
     // The initial masks of this FSM. The values may change but the
     // number of masks cannot.
-    initial_masks: MA,
+    initial_masks: MSK,
     // The initial timers of this FSM. The values may change but the
     // number of timers cannot.
-    initial_timers: TI,
+    initial_timers: TIM,
     // The decimation of the samples.
     decimation: DEC,
     // Whether to have extended SINMUX
@@ -73,7 +73,7 @@ impl<
     XIN: AnyInputs,
     INT: AnyAngleIntegration,
     PAS: AnyPreviousAxisSign,
-> Fsm<THR, MSK, TIM, DEC, XIN, INT, PAS>
+> FsmProgrammer<THR, MSK, TIM, DEC, XIN, INT, PAS>
 {
     /// Create a new [`Fsm`]
     pub fn new(
@@ -138,13 +138,14 @@ impl<
     /// # Panics
     /// Panics if the FSM entered an invalid state (program length greater than 256 bytes).\
     /// This should not happen.
-    pub fn encode_as_bytes(&self) -> Vec<u8, 256> {
+    pub fn compile(&self) -> FsmProgram {
         let mut program = Vec::new();
         program
             .resize(self.program_length, 0)
             .expect("Program length exceeded 256 bytes.");
 
         // Fixed data section
+        // I loathe this builder pattern but
         let fixed_data_section = FixedDataSection::new()
             .with_num_threshes(THR::NUM as u8)
             .with_num_masks(MSK::NUM as u8)
@@ -214,6 +215,13 @@ impl<
                 .copy_from_slice(&bytes);
         }
 
-        program
+        FsmProgram { bytes: program }
     }
+}
+
+/// A compiled FSM program.
+#[derive(Debug)]
+pub struct FsmProgram {
+    /// The raw bytes of the program.
+    pub bytes: Vec<u8, 256>,
 }

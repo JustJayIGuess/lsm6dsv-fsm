@@ -1,6 +1,6 @@
 use crate::{
     conditions::Branch,
-    fsm::{Fsm, FsmOutOfProgramMemoryError},
+    fsm::{FsmOutOfProgramMemoryError, FsmProgrammer},
     instructions::{
         ComparisonMode, FsmAddress, FsmInstruction, FsmSource, InterruptMode, TamResetMode,
         Thresh1Or3ID, TimeCounterMode,
@@ -34,7 +34,7 @@ macro_rules! instruction {
             XIN: $input,
             INT: $angle,
             PAS: $pas,
-        > Fsm<THR, MSK, TIM, DEC, XIN, INT, PAS>
+        > FsmProgrammer<THR, MSK, TIM, DEC, XIN, INT, PAS>
         {
             paste! {
                 #[doc = concat!(

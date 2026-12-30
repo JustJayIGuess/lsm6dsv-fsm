@@ -1,5 +1,6 @@
 use lsm6dsv_fsm::{
-    fsm::{Fsm, FsmOutOfProgramMemoryError},
+    cluster::{self, Cluster, FsmRoute},
+    fsm::{FsmOutOfProgramMemoryError, FsmProgrammer},
     instructions::ComparisonMode,
     resources::{
         Mask, NoAngleIntegration, NoDecimation, NoPreviousAxisSign, NormalInputs, OneMask,
@@ -8,7 +9,7 @@ use lsm6dsv_fsm::{
 };
 
 fn main() -> Result<(), FsmOutOfProgramMemoryError> {
-    let mut fsm = Fsm::new(
+    let mut fsm = FsmProgrammer::new(
         OneThresh(0.3),
         OneMask(Mask {
             pos_x: true,
@@ -34,7 +35,16 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
     fsm.reset_or_next(fsm.conditions().any_greater_thresh1_or3_or().never())?;
     fsm.stop_and_signal()?;
 
-    let fsm_bytes = fsm.encode_as_bytes();
+    let cluster = Cluster {
+        data_rate: cluster::Odr::Hertz60,
+        fsm_1: Some(FsmRoute::Int1(&fsm.compile())),
+        ..Default::default()
+    };
+
+    println!("{}", cluster.export_to_json().unwrap());
+
+    let fsm_bytes = fsm.compile().bytes;
+
     for byte in &fsm_bytes[..6] {
         println!("{byte:08b}");
     }
