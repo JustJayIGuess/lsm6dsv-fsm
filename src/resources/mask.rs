@@ -177,3 +177,91 @@ impl From<ThreeMasks> for TwoMasks {
         TwoMasks(value.0, value.1)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    impl Mask {
+        fn iter_masks() -> impl Iterator<Item = Mask> {
+            (0..u8::MAX).into_iter().map(|bits| Self {
+                pos_x: bits & 0b10000000 != 0,
+                neg_x: bits & 0b01000000 != 0,
+                pos_y: bits & 0b00100000 != 0,
+                neg_y: bits & 0b00010000 != 0,
+                pos_z: bits & 0b00001000 != 0,
+                neg_z: bits & 0b00000100 != 0,
+                pos_v: bits & 0b00000010 != 0,
+                neg_v: bits & 0b00000001 != 0,
+            })
+        }
+    }
+
+    #[test]
+    fn one_mask_variable_data_section() -> Result<(), VariableDataSectionError> {
+        for mask in Mask::iter_masks() {
+            let one_mask = OneMask(mask);
+            let mut buf = [0u8; OneMask::VARIABLE_DATA_SIZE];
+            one_mask.write_variable_data(&mut buf)?;
+            assert_eq!(buf[0], MaskBitfield::from(mask).into_bytes()[0]);
+            assert_eq!(buf[1], 0x00);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn two_mask_variable_data_section() -> Result<(), VariableDataSectionError> {
+        let mask = TwoMasks(
+            Mask {
+                pos_x: true,
+                neg_y: true,
+                ..Default::default()
+            },
+            Mask {
+                neg_v: true,
+                pos_v: true,
+                pos_z: true,
+                ..Default::default()
+            },
+        );
+        let mut buf = [0u8; TwoMasks::VARIABLE_DATA_SIZE];
+        mask.write_variable_data(&mut buf)?;
+        assert_eq!(buf[0], 0b10010000);
+        assert_eq!(buf[1], 0x00);
+        assert_eq!(buf[2], 0b00001011);
+        assert_eq!(buf[3], 0x00);
+        Ok(())
+    }
+
+    #[test]
+    fn three_mask_variable_data_section() -> Result<(), VariableDataSectionError> {
+        let mask = ThreeMasks(
+            Mask {
+                pos_x: true,
+                neg_y: true,
+                ..Default::default()
+            },
+            Mask {
+                neg_z: true,
+                neg_x: true,
+                pos_y: true,
+                ..Default::default()
+            },
+            Mask {
+                pos_z: true,
+                pos_v: true,
+                neg_v: true,
+                ..Default::default()
+            },
+        );
+        let mut buf = [0u8; ThreeMasks::VARIABLE_DATA_SIZE];
+        mask.write_variable_data(&mut buf)?;
+        assert_eq!(buf[0], 0b10010000);
+        assert_eq!(buf[1], 0x00);
+        assert_eq!(buf[2], 0b01100100);
+        assert_eq!(buf[3], 0x00);
+        assert_eq!(buf[4], 0b00001011);
+        assert_eq!(buf[5], 0x00);
+        Ok(())
+    }
+}

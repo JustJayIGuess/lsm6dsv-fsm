@@ -37,3 +37,18 @@ impl AnyDecimation for DoDecimation {
     const DECIMATION: bool = true;
 }
 impl HasDecimation for DoDecimation {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dec_variable_data_section() -> Result<(), VariableDataSectionError> {
+        let dec = DoDecimation(13);
+        let mut buf = [0u8; DoDecimation::VARIABLE_DATA_SIZE];
+        dec.write_variable_data(&mut buf)?;
+        assert_eq!(buf[0], dec.0);
+        assert_eq!(buf[1], 0x00);
+        Ok(())
+    }
+}

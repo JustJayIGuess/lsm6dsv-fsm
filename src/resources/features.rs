@@ -79,8 +79,7 @@ pub struct StorePreviousAxisSign;
 impl FsmResource for StorePreviousAxisSign {
     const VARIABLE_DATA_SIZE: usize = 1;
 
-    fn write_variable_data(&self, buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
-        *buf.get_mut(0).ok_or(VariableDataSectionError)? = 0x00;
+    fn write_variable_data(&self, _buf: &mut [u8]) -> Result<(), VariableDataSectionError> {
         Ok(())
     }
 }

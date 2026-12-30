@@ -148,6 +148,15 @@ impl From<Odr> for FsmOdr {
 
 impl Odr {
     /// Convert into bits.
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use lsm6dsv_fsm::cluster::Odr;
+    ///
+    /// let odr = Odr::Hertz60;
+    /// assert_eq!(odr.into_bits(), 0x53)
+    /// ```
     pub fn into_bits(self) -> u8 {
         // lsm6dsv-registers doesn't correctly set unused bits to one.
         FsmOdr::from(self).into_bits() | 0b01000011

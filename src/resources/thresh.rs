@@ -126,3 +126,46 @@ impl From<OneThresh> for NoThreshes {
         Self
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::f32::consts::PI;
+
+    use super::*;
+
+    #[test]
+    fn one_thresh_variable_data_section() -> Result<(), VariableDataSectionError> {
+        let one_thresh = OneThresh(0.44213867);
+        let mut buf = [0u8; OneThresh::VARIABLE_DATA_SIZE];
+        one_thresh.write_variable_data(&mut buf)?;
+
+        assert_eq!(buf, [0x13, 0x37]);
+
+        Ok(())
+    }
+
+    #[test]
+    fn two_thresh_variable_data_section() -> Result<(), VariableDataSectionError> {
+        let two_threshes = TwoThreshes(1.0, 0.44213867);
+        let mut buf = [0u8; TwoThreshes::VARIABLE_DATA_SIZE];
+        two_threshes.write_variable_data(&mut buf)?;
+
+        assert_eq!(buf[..2], [0x00, 0x3c]);
+        assert_eq!(buf[2..], [0x13, 0x37]);
+
+        Ok(())
+    }
+
+    #[test]
+    fn three_thresh_variable_data_section() -> Result<(), VariableDataSectionError> {
+        let three_threshes = ThreeThreshes(PI, 1.0, 0.44213867);
+        let mut buf = [0u8; ThreeThreshes::VARIABLE_DATA_SIZE];
+        three_threshes.write_variable_data(&mut buf)?;
+
+        assert_eq!(buf[..2], [0x48, 0x42]);
+        assert_eq!(buf[2..4], [0x00, 0x3c]);
+        assert_eq!(buf[4..], [0x13, 0x37]);
+
+        Ok(())
+    }
+}

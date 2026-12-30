@@ -20,6 +20,7 @@ pub use thresh::*;
 pub use timer::*;
 
 /// An error indicating that there was an error in building the variable data section.
+#[derive(Debug)]
 pub struct VariableDataSectionError;
 
 /// A resource for the FSM - these must be declared while the FSM is being

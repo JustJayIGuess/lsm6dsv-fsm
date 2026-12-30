@@ -44,3 +44,18 @@ impl AnyAngleIntegration for DoIntegrateAngles {
     const INTEGRATE_ANGLES: bool = true;
 }
 impl HasAngleIntegration for DoIntegrateAngles {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn angle_variable_data_section() -> Result<(), VariableDataSectionError> {
+        let angles = DoIntegrateAngles(0.00088071823);
+        let mut buf = [0u8; DoIntegrateAngles::VARIABLE_DATA_SIZE];
+        angles.write_variable_data(&mut buf)?;
+        assert_eq!(buf[..2], half::f16::from_f32(angles.0).to_le_bytes());
+        assert_eq!(buf[2..], [0x00; 8]);
+        Ok(())
+    }
+}
