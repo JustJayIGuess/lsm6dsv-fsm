@@ -1,0 +1,396 @@
+{
+  "json_format": {
+    "type": "reg_config",
+    "version": "2.0"
+  },
+  "application": {
+    "name": "lsm6dsv-fsm",
+    "version": "0.2.0"
+  },
+  "sensors": [
+    {
+      "name": [
+        "LSM6DSV"
+      ],
+      "configuration": [
+        {
+          "type": "write",
+          "address": "0x01",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x10",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x11",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x01",
+          "data": "0x80",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x04",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x05",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x17",
+          "data": "0x40",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x02",
+          "data": "0x11",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x08",
+          "data": "0x7a",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x08",
+          "data": "0x7c",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x03",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x08",
+          "data": "0x7e",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x04",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x02",
+          "data": "0x41",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x08",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x06",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x06",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x51",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x12",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0xcd",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x34",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0xa8",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x03",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x12",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x33",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x53",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x99",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x50",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x09",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x17",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x5f",
+          "data": "0x4b",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x46",
+          "data": "0x04",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x0b",
+          "data": "0x04",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x0f",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x0a",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x0e",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x04",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x05",
+          "data": "0x01",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x01",
+          "data": "0x00",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x5e",
+          "data": "0x02",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x5f",
+          "data": "0x02",
+          "comment": ""
+        },
+        {
+          "type": "write",
+          "address": "0x63",
+          "data": "0x10",
+          "comment": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FSM3",
+          "core": "FSM",
+          "type": "uint8_t",
+          "len": "1",
+          "reg_addr": "0x4E",
+          "reg_name": "FSM_OUTS3",
+          "results": []
+        }
+      ]
+    }
+  ]
+}

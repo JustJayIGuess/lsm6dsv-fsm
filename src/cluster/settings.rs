@@ -149,6 +149,7 @@ impl From<Odr> for FsmOdr {
 impl Odr {
     /// Convert into bits.
     pub fn into_bits(self) -> u8 {
-        FsmOdr::from(self).into_bits()
+        // lsm6dsv-registers doesn't correctly set unused bits to one.
+        FsmOdr::from(self).into_bits() | 0b01000011
     }
 }

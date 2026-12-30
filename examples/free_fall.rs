@@ -36,12 +36,16 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
     fsm.stop_and_signal()?;
 
     let cluster = Cluster {
-        data_rate: cluster::Odr::Hertz60,
-        fsm_1: Some(FsmRoute::Int1(&fsm.compile())),
+        data_rate: cluster::Odr::Hertz30,
+        fsm_3: Some(FsmRoute::Int1(&fsm.compile())),
         ..Default::default()
     };
 
-    println!("{}", cluster.export_to_json().unwrap());
+    std::fs::write(
+        "free_fall_reg_config.json",
+        cluster.export_to_json().unwrap(),
+    )
+    .unwrap();
 
     let fsm_bytes = fsm.compile().bytes;
 
@@ -50,7 +54,7 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
     }
     println!("--------");
     for byte in &fsm_bytes[6..] {
-        println!("{byte:02x}");
+        print!("{byte:02x} ");
     }
     println!();
 
