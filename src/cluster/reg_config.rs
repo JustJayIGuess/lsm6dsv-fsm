@@ -1,3 +1,5 @@
+use std::fmt::Display;
+
 use lsm6dsv_registers::EmbeddedRegisterAddress::PAGE_VALUE;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -95,8 +97,20 @@ pub enum ConfigType {
 #[derive(Debug, Default, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ConfigAddress(#[serde(with = "hex_u8")] pub u8);
 
+impl Display for ConfigAddress {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "0x{:02x}", self.0)
+    }
+}
+
 #[derive(Debug, Default, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ConfigData(#[serde(with = "hex_u8")] pub u8);
+
+impl Display for ConfigData {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "0x{:02x}", self.0)
+    }
+}
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -105,7 +119,7 @@ pub struct Configuration {
     pub type_field: ConfigType,
     pub address: ConfigAddress,
     pub data: ConfigData,
-    pub comment: String,
+    // pub comment: String, // Comment is left out on ST examples
 }
 
 impl Configuration {

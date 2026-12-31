@@ -29,7 +29,15 @@ fn main() -> Result<(), FsmOutOfProgramMemoryError> {
 
     // Write reg config to file. This can be read by
     // [`st-mems-reg-config-conv`](https://crates.io/crates/st-mems-reg-config-conv).
-    std::fs::write("toggle_reg_config.json", cluster.export_to_json().unwrap()).unwrap();
+    std::fs::write(
+        "generated/toggle_reg_config.json",
+        cluster.export_to_json().unwrap(),
+    )
+    .unwrap();
+
+    cluster
+        .export_to_rust("generated/toggle.rs", "TOGGLE")
+        .unwrap();
 
     Ok(())
 }
