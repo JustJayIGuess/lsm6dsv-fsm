@@ -6,6 +6,8 @@ description = "A crate for generating code to write to the LSM6DSV to use the on
 repository = "https://github.com/JustJayIGuess/lsm6dsv-fsm/"
 readme = "README.md"
 license = "MIT OR Apache-2.0"
+keywords = ["lsm6dsv", "fsm", "finite state machine", "ST", "IMU"]
+categories = ["embedded", "hardware-support", "encoding"]
 
 [dependencies]
 arbitrary-int = "2.2.0"
