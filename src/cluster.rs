@@ -1,4 +1,5 @@
-//! TODO
+//! A cluster is a group of FSMs, which is ready to convert to bytes to be
+//! written to the IMU.
 
 mod reg_config;
 mod settings;

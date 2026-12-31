@@ -64,8 +64,8 @@ pub enum TamResetMode {
 }
 
 /// Possible sources for data that the FSM will process. Note that
-/// [`FsmSource::LongCounterValue`] requires the `ExtendedSinmux`
-/// feature to be enabled (TODO).\
+/// [`FsmSource::LongCounterValue`] requires the [`crate::resources::ExtendedInputs`]
+/// feature to be enabled.\
 /// Note that this is referred to as `SINMUX` in AN5907.
 #[derive(Specifier, Debug, Clone, Copy, PartialEq, Eq)]
 #[bits = 8]
@@ -78,7 +78,7 @@ pub enum FsmSource {
     ExternalSensor = 0x2,
     /// Take integrated gyroscope angles as input (in `rad`s).
     IntegratedGyroscope = 0x7,
-    /// Take the long counter value as input (requires `ExtendedSinmux`) (TODO).
+    /// Take the long counter value as input (requires [`crate::resources::ExtendedInputs`]).
     LongCounterValue = 0x8,
 }
 
